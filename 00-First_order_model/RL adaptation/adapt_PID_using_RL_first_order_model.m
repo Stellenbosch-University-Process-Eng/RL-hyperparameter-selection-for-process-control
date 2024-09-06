@@ -145,7 +145,7 @@ lagVector(:,1) = a_SS;
 
 %% specify SP and DV sampling
 % parameters used for SP selection
-abs_max_SP = 1;%input(prompt_9);
+abs_max_SP = 1;
 spSample.setPoint_low = -1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
 spSample.nmberTimes = 10; 
@@ -365,7 +365,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             if p.tau_Flag == 1 && p.tau_linear_Flag == 1
                 p.tau = p.tau_sched(currentTimeStamp);
             elseif p.tau_Flag == 1 && p.tau_random_Flag == 1
-                % assign sampled Kp changes
+                % assign sampled tau changes
                 for i = 1:1:size(tauSample.sampleTimes,2)
                     if tauSample.sampleTimes(i) == currentTimeStamp
                         p.tau = tauSample.tau_samples(i);

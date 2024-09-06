@@ -8,16 +8,16 @@ clc;clear;close all;
 %% define model gains
 param.K1 = -1;
 param.K3 = 1;
-param.tau_1 = 10;
+param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = 1.2;%0;%-2;
-param.tau_2 = 10;
+param.K8 = -2;%1.2;%0;%-2;
+param.tau_T = 10;
 
 %% calculate derived process parameters (damping coefficient, time constant, process gain, zero location)
 param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
-param.xi = ( (param.tau_1 + param.tau_2)/(1 - param.K1*param.K6) )/( 2*sqrt(param.tau_1*param.tau_2/( 1 - param.K1*param.K6 )) );
-param.tau_z = -1*(param.K3 + param.K1*param.K8)/( param.K3*param.tau_2 );
+param.xi = ( (param.tau_A + param.tau_T)/(1 - param.K1*param.K6) )/( 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 )) );
+param.tau_z = -1*(param.K3 + param.K1*param.K8)/( param.K3*param.tau_T );
 
 %% define model input
 a = @(t) 0 + 1*(t>10);

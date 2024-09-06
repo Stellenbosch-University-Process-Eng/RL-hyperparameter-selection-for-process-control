@@ -1,7 +1,7 @@
-%% Script that simulates closed-loop control of the non-isothermal CSTR model
+%% Script that simulates closed-loop control of the second-order process model
 %% using the warm-started PID controller.
 %% Name: Edward Bras
-%% Date: 2024-08-04
+%% Date: 2024-09-03
 
 clc;clear;close all;
 rng(1)

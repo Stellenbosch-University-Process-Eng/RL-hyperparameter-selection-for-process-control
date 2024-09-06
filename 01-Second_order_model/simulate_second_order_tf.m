@@ -5,9 +5,9 @@
 clc;clear;close all;
 
 %% define parameters
-param.Kp = 1;
-param.xi = 0.1;
-param.tau = 2;
+param.Kp = 10;
+param.xi = 1;
+param.tau = 50;
 
 %% define model input
 a = @(t) 0 + 1*(t>10);
@@ -16,7 +16,7 @@ a = @(t) 0 + 1*(t>10);
 S0 = zeros(2,1);
 
 %% solve the model equations
-tspan = linspace(0,200,1000);
+tspan = linspace(0,500,1000);
 [~,model_output] = ode45(@(t,y) ODE_set_second_order_tf(t,y,param,a),tspan,S0);
 
 %% plots

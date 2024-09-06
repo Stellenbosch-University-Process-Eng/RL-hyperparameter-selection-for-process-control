@@ -1,7 +1,7 @@
 %% Code used to adapt a warm-started policy generated using PID control.
-%% Case Study 1 --> First-order process dynamics.
+%% Case Study 2 --> Second-order process dynamics.
 %% Name: Edward Bras
-%% Date: 2024-09-04
+%% Date: 2024-09-05
 clc;clear;close all;
 rng(1)
 
