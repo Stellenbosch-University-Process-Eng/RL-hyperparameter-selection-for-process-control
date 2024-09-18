@@ -11,13 +11,15 @@ param.K3 = 1;
 param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = -2;%1.2;%0;%-2;
+param.K8 = 1.2;%-2;%1.2;%0;%-2;
 param.tau_T = 10;
 
 %% calculate derived process parameters (damping coefficient, time constant, process gain, zero location)
 param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
 param.xi = ( (param.tau_A + param.tau_T)/(1 - param.K1*param.K6) )/( 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 )) );
 param.tau_z = -1*(param.K3 + param.K1*param.K8)/( param.K3*param.tau_T );
+
+param.scale_Kp = 1/param.Kp;
 
 %% define model input
 a = @(t) 0 + 1*(t>10);
@@ -27,7 +29,11 @@ S0 = zeros(2,1);
 
 %% solve the model equations
 tspan = linspace(0,100,1000);
-[~,model_output] = ode45(@(t,y) ODE_set_parallel_structure(t,y,param,a),tspan,S0);
+[t,model_output] = ode45(@(t,y) ODE_set_parallel_structure(t,y,param,a),tspan,S0);
+
+model_output(:,1) = param.scale_Kp*model_output(:,1);
+
+dY_scaled_dt = diff(model_output(:,1))./diff(t);
 
 %% plots
 subplot(1,2,1)
