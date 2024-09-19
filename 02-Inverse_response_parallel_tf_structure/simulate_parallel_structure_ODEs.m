@@ -11,7 +11,7 @@ param.K3 = 1;
 param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = 1.2;%-2;%1.2;%0;%-2;
+param.K8 = 2;%-2;%1.2;%0;%-2;
 param.tau_T = 10;
 
 %% calculate derived process parameters (damping coefficient, time constant, process gain, zero location)

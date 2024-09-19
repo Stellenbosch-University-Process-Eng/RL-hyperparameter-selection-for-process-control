@@ -2,7 +2,7 @@
 %% Case Study 2 --> Second-order process dynamics.
 %% Name: Edward Bras
 %% Date: 2024-09-05
-clc;clear;close all;
+clc;clearvars -except ans;close all;
 rng(1)
 
 %% Specify whether cold connections are relevant
@@ -74,7 +74,7 @@ timeLimit = 1000;
 %% parameter values and steady state determination
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 1;
+param.xi = 0.4;%0.1;%1;
 param.tau = 50;
 
 %% initialise states
@@ -104,7 +104,7 @@ param.Tolerance = 0.01;
 
 %% RL agent training settings
 param.sampling_period = 1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 5000;         % number of steps per episode
+param.nmberOfSteps = 100000;%5000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
@@ -138,10 +138,10 @@ R_bounds.high = 1;                        % high bound for squared error reward 
 
 %% specify SP and DV sampling
 % parameters used for SP selection
-abs_max_SP = 0.1;%1;
+abs_max_SP = 1; %0.1;%1;
 spSample.setPoint_low = -1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
-spSample.nmberTimes = 1; 
+spSample.nmberTimes = 10;%1; 
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -156,7 +156,7 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
 low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 0.222;%4e-4;  % upper bound for step sizes
+high_stepSizeBound = 4e-4; %0.222;%4e-4;  % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -184,7 +184,7 @@ KpSample.Kp_low = param.Kp - 1*abs_max_Kp_dev;
 KpSample.Kp_high = param.Kp + abs_max_Kp_dev;
 KpSample.nmberTimes = 10;
 
-param.Kp_Flag = 1;
+param.Kp_Flag = 0;
 param.Kp_linear_Flag = 0;
 param.Kp_random_Flag = 1;
 

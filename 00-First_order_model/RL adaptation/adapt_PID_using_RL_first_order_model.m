@@ -75,7 +75,7 @@ timeLimit = 1000;
 % dynamic model's parameters
 param.Kp = 1;
 param.dead_time = 1;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
-param.tau = 0.5;
+param.tau = 100;%1000;%0.5;
 
 %% initialise states
 % RL agent
@@ -106,7 +106,7 @@ param.Tolerance = 0.01;
 
 %% RL agent training settings
 param.sampling_period = 0.1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 1000;         % number of steps per episode
+param.nmberOfSteps = 10000;%1000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
@@ -186,8 +186,8 @@ param.c_Kp = param.Kp_low - param.m_Kp*param.kb;
 param.Kp_sched = @(k) param.m_Kp*k + param.c_Kp; % straight line schedule for process gain
 
 % parameters used for random Kp selection
-abs_max_Kp_dev = 1;
-KpSample.Kp_low = param.Kp - 1*abs_max_Kp_dev;
+abs_max_Kp_dev = 2;
+KpSample.Kp_low = param.Kp; %- 1*abs_max_Kp_dev;
 KpSample.Kp_high = param.Kp + abs_max_Kp_dev;
 KpSample.nmberTimes = 10;
 
@@ -209,7 +209,7 @@ tauSample.tau_low = param.tau;% - 1*abs_max_tau_dev;
 tauSample.tau_high = param.tau + abs_max_tau_dev;
 tauSample.nmberTimes = 10;
 
-param.tau_Flag = 1;
+param.tau_Flag = 0;
 param.tau_linear_Flag = 0;
 param.tau_random_Flag = 1;
 
@@ -237,6 +237,9 @@ end
 delete(myPool)
 
 %% plots
+
+lr_to_plot = 4;
+
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section
 total_R = zeros(1,nmberOfStepSizeLevels);
@@ -247,6 +250,25 @@ end
 plot(hyperparameterValues,total_R,'k:o','LineWidth',3,'MarkerSize',10); hold on;
 xlabel('\alpha_\theta_1 (-)'); ylabel('(\Sigma_R_,_R_L - \Sigma_R_,_n_o_R_L) (-)');
 set(gca,'FontSize',20); set(gcf,'Color','w');
+
+figure
+% subplot(2,1,1)
+plot(out_agent_Experience(1).SP,'k--','LineWidth',3); hold on;
+plot(out_agent_Experience(1).Y,'r-','LineWidth',3); 
+plot(out_agent_Experience(lr_to_plot).Y,'b-','LineWidth',3);
+xline(param.explorationStepVec,'k:','LineWidth',3)
+xlim([0,param.Tf]);
+set(gca,'FontSize',20);
+xlabel('Time'); ylabel('CV(t)'); 
+legend('SP','CV(t)_n_o_R_L','CV(t)_R_L','non-updating transitions');
+
+% subplot(2,1,2)
+% plot(out_agent_Experience(1).Kp,'-','LineWidth',3);
+% xlabel('Time'); ylabel('Kp(t)'); 
+
+set(gca,'FontSize',20);
+
+set(gcf,'Color','w');
 
 toc 
 

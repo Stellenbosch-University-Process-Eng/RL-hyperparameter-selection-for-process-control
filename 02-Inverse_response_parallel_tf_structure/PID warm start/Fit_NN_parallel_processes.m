@@ -47,7 +47,7 @@ param.TI_denominator = param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 - p
 param.Td_numerator = ( param.tau_t_A - param.tau_1 - param.tau_2 )*param.tau_c^3 + 3*param.tau_c^2*param.tau_1*param.tau_2 - param.tau_1*param.tau_2*param.tau_t_A*(3*param.tau_c - param.tau_t_A);
 param.Td_denominator = 3*param.tau_c^2*param.tau_t_A + ( param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A )*( 3*param.tau_c - param.tau_t_A ) - param.tau_c^3;
 
-param.Kc = param.K_Kc/Kp;%0.01; % PID controller gain
+param.Kc = 0.05;%param.K_Kc/Kp;%0.01; % PID controller gain
 param.TI = param.TI_numerator/param.TI_denominator;%0.1; % PID controller integral time
 param.Td = param.Td_numerator/param.Td_denominator;%10; % PID controller derivative time
 param.PID_bias = 0; % controller bias
