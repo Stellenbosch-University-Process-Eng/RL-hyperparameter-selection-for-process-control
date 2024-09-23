@@ -4,6 +4,8 @@
 %% Date: 2024-09-03
 clc;clear;close all;
 
+param.Simulink_dead_time_actual = 1; % dead time actually present in the Simulink model
+
 % dynamic model's parameters
 param.Kp = 1;
 param.dead_time = 1;%100;
