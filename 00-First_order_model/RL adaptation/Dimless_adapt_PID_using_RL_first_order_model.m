@@ -77,9 +77,9 @@ param.Kp = 1;
 param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
 param.tau = 10; %100;%1000;%0.5;
 
-param.char_time = param.tau + param.dead_time;
 param.dead_time_applied = 0; %90;%40;%30; %25; %20; %25;%20;%15;
-param.Dimless_dead_time = param.dead_time_applied/(param.tau + param.dead_time_applied); %param.dead_time/(param.tau + param.dead_time);
+param.char_time = param.tau + param.dead_time_applied; %param.dead_time;
+param.Dimless_dead_time = param.dead_time_applied/param.char_time; % param.dead_time_applied/(param.tau + param.dead_time_applied); %param.dead_time/(param.tau + param.dead_time);
 
 %% initialise states
 % RL agent
