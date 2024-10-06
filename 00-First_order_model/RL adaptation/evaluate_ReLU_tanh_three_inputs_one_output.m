@@ -2,7 +2,7 @@
 %% linear output activation, and three input layer nodes.
 %% Name: Edward Bras
 %% Date: 2023-07-13
-function [yrnj_output,z_rnj_hidden,yrnj,z_rnj_outer] = evaluate_ReLU_tanh_three_states_one_action(NN,X,Y,Z)
+function [yrnj_output,z_rnj_hidden,yrnj,z_rnj_outer] = evaluate_ReLU_tanh_three_inputs_one_output(NN,X,Y,Z)
     % FORWARD PASS BEGIN
     % loop through the network layers
     for r = 1:1:NN.L
