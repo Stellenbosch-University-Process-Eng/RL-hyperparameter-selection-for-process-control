@@ -109,7 +109,7 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05; %0.1;%0.05; %0.1;      % process time associated with transition from T to (T + 1)
+param.sampling_period = 0.1;%0.05; %0.1;      % process time associated with transition from T to (T + 1)
 param.nmberOfSteps = 10000;%5000;%1000;%10000;%1000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -166,8 +166,8 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
-low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 5e-3; %1e-3; %1e-2; %2e-3;%1e-3;%4e-4;   % upper bound for step sizes
+low_stepSizeBound = 0;          % lower bound for step sizes
+high_stepSizeBound = 1e-3; %5e-3;     % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors

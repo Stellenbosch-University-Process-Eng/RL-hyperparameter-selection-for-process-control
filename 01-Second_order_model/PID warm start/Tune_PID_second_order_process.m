@@ -6,11 +6,11 @@ clc;clear;close all;
 
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 1;
-param.tau = 50;
+param.xi = 0.9;%1;
+param.tau = 10;%50;
 
 % controller tuning (DS-d tuning method)
-param.tau_c_setting = 70; % desired closed-loop time constant
+param.tau_c_setting = 10;%70; % desired closed-loop time constant
 
 param.Kc_num = @(tau_c) param.tau^2*3*tau_c - tau_c.^3;
 param.Kc_den = @(tau_c) tau_c.^3;
