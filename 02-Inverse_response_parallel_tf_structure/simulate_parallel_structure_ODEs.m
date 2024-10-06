@@ -3,7 +3,7 @@
 %% as an additional action in the dynamic model.
 %% Name: Edward Bras
 %% Date: 2024-09-02
-clc;clear;close all;
+clc;clearvars -except ans;close all;
 
 %% define model gains
 param.K1 = -1;
@@ -11,7 +11,7 @@ param.K3 = 1;
 param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = 2;%-2;%1.2;%0;%-2;
+param.K8 = 1.3;%2.04;%2.79;%3.53;%4.28;%5.02;%5.77;%6.51;%7.26;%8;
 param.tau_T = 10;
 
 %% calculate derived process parameters (damping coefficient, time constant, process gain, zero location)

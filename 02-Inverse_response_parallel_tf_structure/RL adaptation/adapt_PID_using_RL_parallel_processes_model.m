@@ -2,7 +2,7 @@
 %% Case Study 3 --> parallel processes model.
 %% Name: Edward Bras
 %% Date: 2024-09-05
-clc;clear;close all;
+clc;clearvars -except ans;close all;
 rng(1)
 
 %% Specify whether cold connections are relevant
@@ -78,7 +78,7 @@ param.K3 = 1;
 param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = 2; %-2; %1.2; %-2;
+param.K8 = 8;%1.8;%1.3; %10;%2;%-1; %3; %-2; %1.2; %-2;
 param.tau_T = 10;
 
 %% initialise states
@@ -97,7 +97,7 @@ a_SS = 0; % initial value of controller action
 param.SP = param.Y_1_SS;           % set point
 
 %% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
+param.explorationStepVec = 1:1000:100000;%1:1000:100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -108,7 +108,7 @@ param.Tolerance = 0.01;
 
 %% RL agent training settings
 param.sampling_period = 1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 20000;%5000;         % number of steps per episode
+param.nmberOfSteps = 100000; %20000;%100000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
@@ -152,8 +152,8 @@ param.Kc_func = @(tau_c) param.K_Kc(tau_c)/Kp;%0.01; % PID controller gain
 param.TI_func = @(tau_c) param.TI_numerator(tau_c)./param.TI_denominator(tau_c);%0.1; % PID controller integral time
 param.Td_func = @(tau_c) param.Td_numerator(tau_c)./param.Td_denominator(tau_c);%10; % PID controller derivative time
 
-param.Kc = param.Kc_func(param.tau_c_setting);
-param.TI = param.TI_func(param.tau_c_setting);
+param.Kc = 0.001;%param.Kc_func(param.tau_c_setting);
+param.TI = 1;%param.TI_func(param.tau_c_setting);
 param.Td = param.Td_func(param.tau_c_setting);
 param.PID_bias = 0; % controller bias
 
@@ -166,7 +166,7 @@ R_bounds.high = 1;                        % high bound for squared error reward 
 abs_max_SP = 1; %0.1;%1;
 spSample.setPoint_low = -1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
-spSample.nmberTimes = 2; 
+spSample.nmberTimes = 50; %10; 
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -180,8 +180,8 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
-low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 0.10;%0.222;%4e-4;  % upper bound for step sizes
+low_stepSizeBound = 0;%%10;      % lower bound for step sizes
+high_stepSizeBound = 0.033;%1e-1;%1e-2;  % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -208,7 +208,7 @@ K8Sample.K8_low = -10;
 K8Sample.K8_high = 0; %1.2;
 K8Sample.nmberTimes = 10;
 
-param.K8_Flag = 1;
+param.K8_Flag = 0;
 param.K8_linear_Flag = 0;
 param.K8_random_Flag = 1;
 
@@ -271,6 +271,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
         %% start loop through steps
         for stepCntr = 1:1:p.Tf
+%             dbstop if nan
             % assign sampled SP changes
             for i = 1:1:size(spSample.sampleTimes,2)
                 if spSample.sampleTimes(i) == currentTimeStamp

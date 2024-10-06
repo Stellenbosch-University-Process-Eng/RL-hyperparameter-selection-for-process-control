@@ -138,7 +138,7 @@ R_bounds.low = 0;                         % low bound for squared error reward f
 R_bounds.high = 1;                        % high bound for squared error reward function
 
 %% create FIFO queue for dead time
-lag = 0;%param.dead_time; 
+lag = 1.5;%1;%0;%param.dead_time; 
 lag_k = round(lag/param.sampling_period);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
@@ -238,7 +238,7 @@ delete(myPool)
 
 %% plots
 
-lr_to_plot = 4;
+lr_to_plot = 5;
 
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section

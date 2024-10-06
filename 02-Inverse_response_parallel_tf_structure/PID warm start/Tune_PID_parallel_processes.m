@@ -10,7 +10,7 @@ param.K3 = 1;
 param.tau_A = 10;
 
 param.K6 = 0;
-param.K8 = -2;%1.2;%0;%-2;
+param.K8 = 8; %1.3;%1.1;%1.5;%-2;%1.2;%0;%-2;
 param.tau_T = 10;
 
 % controller tuning (DS-d tuning method)
@@ -52,8 +52,8 @@ param.TI = @(tau_c) param.TI_numerator(tau_c)./param.TI_denominator(tau_c);%0.1;
 param.Td = @(tau_c) param.Td_numerator(tau_c)./param.Td_denominator(tau_c);%10; % PID controller derivative time
 param.PID_bias = 0; % controller bias
 
-param.Kc_setting = param.Kc(param.tau_c_setting);
-param.TI_setting = param.TI(param.tau_c_setting);
+param.Kc_setting = 0.001;%param.Kc(param.tau_c_setting);
+param.TI_setting = 1;%0.1;%param.TI(param.tau_c_setting);
 param.Td_setting = param.Td(param.tau_c_setting);
 
 %% visualise the effects of changing the desired closed-loop time constant
