@@ -14,7 +14,7 @@ param.reportingVec = 1000:1000:100000;
 tic % start measuring wall time
 
 %% start parallel pool, 2022-10-17
-% myPool = parpool('local'); 
+myPool = parpool('local'); 
 
 %% average reward and exploration hyperparameters
 param.avgRAlpha = 0.5;                        % learning rate used to update the average reward 
@@ -165,9 +165,9 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 1;%50; % number of step size levels to consider
+nmberOfStepSizeLevels = 20;%50; % number of step size levels to consider
 low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 1e-3;%4e-4;   % upper bound for step sizes
+high_stepSizeBound = 2e-3;%1e-3;%4e-4;   % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -223,7 +223,7 @@ param.lag_increase_times = 1:10000:param.Tf;
 param.dead_time_flag = 0;
 
 %% train the agents
-for hyperparameterCntr = 1:nmberOfStepSizeLevels
+parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
     rng(1); % default random number stream on all workers 
     [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
         trainFunction(actor,SIG,critic,...
@@ -238,7 +238,7 @@ for hyperparameterCntr = 1:nmberOfStepSizeLevels
 end
 
 %%
-% delete(myPool)
+delete(myPool)
 
 %% plots
 
@@ -330,7 +330,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             %% Evaluate actor network sections
             % evaluate controller action section
-            [action,~,~] = evaluate_ReLU_tanh_three_inputs_one_output(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp));
+            [action,~,~,~,div_Flag] = evaluate_ReLU_tanh_three_inputs_one_output(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp));
     
             % scale control inputs back to actual numerical values (2023-11-26)
             [true_Us,~] = mapminmax('reverse',action,p.PS_actions);
@@ -457,6 +457,14 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             agentExperience.Kp(stepCntr) = p.Kp;
             agentExperience.tau(stepCntr) = p.tau;
 
+            % indicate whether the algorithm has diverged at a given actor
+            % learning rate
+            if div_Flag == 0
+                agentExperience.divState = 'Safe';
+            elseif div_Flag == 1
+                agentExperience.divState = 'Div';
+            end
+
 
             %% save policy if required based on predefined interval between saved policies 
             for polCntr = 1:1:size(Policies.savingSteps,2) % loop through the episode numbers that should be saved
@@ -488,6 +496,8 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
                     out_agentExperience.Kp(stepCntr) = agentExperience.Kp(stepCntr);
                     out_agentExperience.tau(stepCntr) = agentExperience.tau(stepCntr);
+
+                    out_agentExperience.divState = agentExperience.divState;
                     
                 end 
                 
