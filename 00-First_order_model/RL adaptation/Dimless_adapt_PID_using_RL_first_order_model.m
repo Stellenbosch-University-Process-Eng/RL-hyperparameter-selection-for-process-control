@@ -78,7 +78,7 @@ param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" p
 param.tau = 10; %100;%1000;%0.5;
 
 param.char_time = param.tau + param.dead_time;
-param.dead_time_applied = 90;%40;%30; %25; %20; %25;%20;%15;
+param.dead_time_applied = 0; %90;%40;%30; %25; %20; %25;%20;%15;
 param.Dimless_dead_time = param.dead_time_applied/(param.tau + param.dead_time_applied); %param.dead_time/(param.tau + param.dead_time);
 
 %% initialise states
@@ -109,8 +109,8 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05; %0.1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 1000;%5000;%1000;%10000;%1000;         % number of steps per episode
+param.sampling_period = 0.05; %0.1;%0.05; %0.1;      % process time associated with transition from T to (T + 1)
+param.nmberOfSteps = 10000;%5000;%1000;%10000;%1000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
@@ -165,9 +165,9 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 20;%50; % number of step size levels to consider
+nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
 low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 2e-3;%1e-3;%4e-4;   % upper bound for step sizes
+high_stepSizeBound = 5e-3; %1e-3; %1e-2; %2e-3;%1e-3;%4e-4;   % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -242,7 +242,7 @@ delete(myPool)
 
 %% plots
 
-lr_to_plot = 10;%6;
+lr_to_plot = 2;%6;
 
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section
