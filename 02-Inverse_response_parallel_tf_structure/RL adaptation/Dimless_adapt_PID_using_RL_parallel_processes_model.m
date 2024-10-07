@@ -73,13 +73,23 @@ timeLimit = 1000;
 
 %% parameter values and steady state determination
 % model parameters
-param.K1 = -1;
-param.K3 = 1;
-param.tau_A = 10;
+param.K_1 = -1;%-5;
+param.K_2 = 6;
+param.tau_1 = 10;
+param.tau_2 = 100;
+param.dead_time = 500;
 
-param.K6 = 0;
-param.K8 = 8;%1.8;%1.3; %10;%2;%-1; %3; %-2; %1.2; %-2;
-param.tau_T = 10;
+param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
+param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
+param.zero_location = -1/param.tau_z;
+
+param.dead_time_applied = 0;
+
+param.char_time = param.dead_time_applied + param.tau_1 + param.tau_2 - param.tau_z;
+
+param.Dimless_dead_time = param.dead_time_applied/param.char_time;
+
+param.scale_Kp = 1/param.Kp;
 
 %% initialise states
 % RL agent
@@ -97,7 +107,7 @@ a_SS = 0; % initial value of controller action
 param.SP = param.Y_1_SS;           % set point
 
 %% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:100000;%1:1000:100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
+param.explorationStepVec = 1:1000:100000; % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -107,66 +117,72 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 100000; %20000;%100000;         % number of steps per episode
+param.sampling_period = 0.1;      % process time associated with transition from T to (T + 1)
+param.nmberOfSteps = 10000; %20000;%100000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
 % controller tuning (DS-d tuning method)
-param.tau_c_setting = 10; %0.48;
-
-param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
-param.scale_Kp = 1/param.Kp; % scaling factor for CV (ensures Kp = 1 despite affect of moving the zero)
-
-param.tau = sqrt(param.tau_A*param.tau_T/(1-param.K1*param.K6));
-
-% Calculate damping coefficient
-damping_num = (param.tau_A + param.tau_T)/(1 - param.K1*param.K6);
-damping_den = 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 ));
-xi = damping_num/damping_den;
-
-% calculate term multiplied with s in numerator of overall transfer function
-s_coeff = param.K3*param.tau_T/(param.K3 + param.K1*param.K8);
-
-% calculate overall process gain
-Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
-
-% Calculate tuning constants for PID control using DS-d tuning relations
-% as these are not set up for RHP zeros specifically.
-param.tau_t_A = param.K3*param.tau_T/(param.K3 + param.K1*param.K8); % this is the coefficient in front of the s in the numerator of the transfer function
-param.tau_2 = ( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) ) + sqrt( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) )^2 - 4*(param.tau_A*param.tau_T)/(1-param.K1*param.K6) ) )/2;
-param.tau_1 = ( (param.tau_A*param.tau_T)/(1-param.K1*param.K6) )/param.tau_2;
-
-param.K_Kc_numerator = @(tau_c) 3.*tau_c.^2*param.tau_t_A + (param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A).*(3.*tau_c - param.tau_t_A) - tau_c.^3;
-param.K_Kc_denominator = @(tau_c) ( tau_c - param.tau_t_A ).^3;
-param.K_Kc = @(tau_c) param.K_Kc_numerator(tau_c)./param.K_Kc_denominator(tau_c);
-
-param.TI_numerator = @(tau_c) param.K_Kc_numerator(tau_c);
-param.TI_denominator = @(tau_c) param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 - param.tau_t_A )*param.tau_t_A;
-
-param.Td_numerator = @(tau_c) ( param.tau_t_A - param.tau_1 - param.tau_2 )*tau_c.^3 + 3.*tau_c.^2*param.tau_1*param.tau_2 - param.tau_1*param.tau_2*param.tau_t_A*(3.*tau_c - param.tau_t_A);
-param.Td_denominator = @(tau_c) 3.*tau_c.^2*param.tau_t_A + ( param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A )*( 3.*tau_c - param.tau_t_A ) - tau_c.^3;
-
-param.Kc_func = @(tau_c) param.K_Kc(tau_c)/Kp;%0.01; % PID controller gain
-param.TI_func = @(tau_c) param.TI_numerator(tau_c)./param.TI_denominator(tau_c);%0.1; % PID controller integral time
-param.Td_func = @(tau_c) param.Td_numerator(tau_c)./param.Td_denominator(tau_c);%10; % PID controller derivative time
+% param.tau_c_setting = 10; %0.48;
+% 
+% param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
+% param.scale_Kp = 1/param.Kp; % scaling factor for CV (ensures Kp = 1 despite affect of moving the zero)
+% 
+% param.tau = sqrt(param.tau_A*param.tau_T/(1-param.K1*param.K6));
+% 
+% % Calculate damping coefficient
+% damping_num = (param.tau_A + param.tau_T)/(1 - param.K1*param.K6);
+% damping_den = 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 ));
+% xi = damping_num/damping_den;
+% 
+% % calculate term multiplied with s in numerator of overall transfer function
+% s_coeff = param.K3*param.tau_T/(param.K3 + param.K1*param.K8);
+% 
+% % calculate overall process gain
+% Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
+% 
+% % Calculate tuning constants for PID control using DS-d tuning relations
+% % as these are not set up for RHP zeros specifically.
+% param.tau_t_A = param.K3*param.tau_T/(param.K3 + param.K1*param.K8); % this is the coefficient in front of the s in the numerator of the transfer function
+% param.tau_2 = ( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) ) + sqrt( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) )^2 - 4*(param.tau_A*param.tau_T)/(1-param.K1*param.K6) ) )/2;
+% param.tau_1 = ( (param.tau_A*param.tau_T)/(1-param.K1*param.K6) )/param.tau_2;
+% 
+% param.K_Kc_numerator = @(tau_c) 3.*tau_c.^2*param.tau_t_A + (param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A).*(3.*tau_c - param.tau_t_A) - tau_c.^3;
+% param.K_Kc_denominator = @(tau_c) ( tau_c - param.tau_t_A ).^3;
+% param.K_Kc = @(tau_c) param.K_Kc_numerator(tau_c)./param.K_Kc_denominator(tau_c);
+% 
+% param.TI_numerator = @(tau_c) param.K_Kc_numerator(tau_c);
+% param.TI_denominator = @(tau_c) param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 - param.tau_t_A )*param.tau_t_A;
+% 
+% param.Td_numerator = @(tau_c) ( param.tau_t_A - param.tau_1 - param.tau_2 )*tau_c.^3 + 3.*tau_c.^2*param.tau_1*param.tau_2 - param.tau_1*param.tau_2*param.tau_t_A*(3.*tau_c - param.tau_t_A);
+% param.Td_denominator = @(tau_c) 3.*tau_c.^2*param.tau_t_A + ( param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A )*( 3.*tau_c - param.tau_t_A ) - tau_c.^3;
+% 
+% param.Kc_func = @(tau_c) param.K_Kc(tau_c)/Kp;%0.01; % PID controller gain
+% param.TI_func = @(tau_c) param.TI_numerator(tau_c)./param.TI_denominator(tau_c);%0.1; % PID controller integral time
+% param.Td_func = @(tau_c) param.Td_numerator(tau_c)./param.Td_denominator(tau_c);%10; % PID controller derivative time
 
 param.Kc = 0.001;%param.Kc_func(param.tau_c_setting);
 param.TI = 1;%param.TI_func(param.tau_c_setting);
-param.Td = param.Td_func(param.tau_c_setting);
+param.Td = 0.01;%param.Td_func(param.tau_c_setting);
 param.PID_bias = 0; % controller bias
 
 %% bounds for reward scaling
 R_bounds.low = 0;                         % low bound for squared error reward function
 R_bounds.high = 1;                        % high bound for squared error reward function
 
+%% create FIFO queue for dead time
+lag = param.Dimless_dead_time + (param.sampling_period/2); % 1.5; 
+lag_k = round(lag/param.sampling_period);
+lagVector = zeros(lag_k,1);
+lagVector(:,1) = a_SS;
+
 %% specify SP and DV sampling
 % parameters used for SP selection
 abs_max_SP = 1; %0.1;%1;
-spSample.setPoint_low = -1*abs_max_SP;
+spSample.setPoint_low = 0; %-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
-spSample.nmberTimes = 50; %10; 
+spSample.nmberTimes = 10; 
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -179,9 +195,9 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
-low_stepSizeBound = 0;%%10;      % lower bound for step sizes
-high_stepSizeBound = 0.033;%1e-1;%1e-2;  % upper bound for step sizes
+nmberOfStepSizeLevels = 10; % number of step size levels to consider
+low_stepSizeBound = 0;      % lower bound for step sizes
+high_stepSizeBound = 1e-3;  % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -191,34 +207,13 @@ param.actor_lambda = 0;  % actor trace-decay parameter
 param.trace_actor_hidden = zeros(size(actor.NN.hidden_layer_parameters,1),size(actor.NN.hidden_layer_parameters,2)); % eligibility trace for hidden layer parameters
 param.trace_actor_output = zeros(size(actor.NN.output_layer_parameters,1),size(actor.NN.output_layer_parameters,2)); % eligibility trace for output layer parameters
 
-%% specify dynamic model parameter schedules
-param.kb = 1;
-param.ke = param.Tf;
-
-% schedule for gain adjustment
-param.K8_low = param.K8;
-param.K8_high = 10*param.K8;
-param.m_K8 = ( param.K8_high - param.K8_low )/( param.ke - param.kb );
-param.c_K8 = param.K8_low - param.m_K8*param.kb;
-
-param.K8_sched = @(k) param.m_K8*k + param.c_K8; % straight line schedule for process gain
-
-% parameters used for random Kp selection
-K8Sample.K8_low = -10;
-K8Sample.K8_high = 0; %1.2;
-K8Sample.nmberTimes = 10;
-
-param.K8_Flag = 0;
-param.K8_linear_Flag = 0;
-param.K8_random_Flag = 1;
-
 %% train the agents
 parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
     rng(1); % default random number stream on all workers 
     [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
         trainFunction(actor,SIG,critic,...
         param,R_bounds,spSample,Policies,...
-        hyperparameterValues(hyperparameterCntr),Experience,K8Sample);
+        hyperparameterValues(hyperparameterCntr),Experience,lagVector);
     out_Policies(hyperparameterCntr) = example_Policy;
     out_Critics(hyperparameterCntr) = example_Critic; % store value function 
     out_agent_Experience(hyperparameterCntr) = example_agentExperience;
@@ -231,6 +226,8 @@ end
 delete(myPool)
 
 %% plots
+lr_to_plot = 10;%6;
+
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section
 total_R = zeros(1,nmberOfStepSizeLevels);
@@ -242,11 +239,30 @@ plot(hyperparameterValues,total_R,'k:o','LineWidth',3,'MarkerSize',10); hold on;
 xlabel('\alpha_\theta_1 (-)'); ylabel('(\Sigma_R_,_R_L - \Sigma_R_,_n_o_R_L) (-)');
 set(gca,'FontSize',20); set(gcf,'Color','w');
 
+figure
+% subplot(2,1,1)
+plot(out_agent_Experience(1).SP,'k--','LineWidth',3); hold on;
+plot(out_agent_Experience(1).Y,'r-','LineWidth',3); 
+plot(out_agent_Experience(lr_to_plot).Y,'b-','LineWidth',3);
+xline(param.explorationStepVec,'k:','LineWidth',3)
+xlim([0,param.Tf]);
+set(gca,'FontSize',20);
+xlabel('Time'); ylabel('CV(t)'); 
+legend('SP','CV(t)_n_o_R_L','CV(t)_R_L','non-updating transitions');
+
+% subplot(2,1,2)
+% plot(out_agent_Experience(1).Kp,'-','LineWidth',3);
+% xlabel('Time'); ylabel('Kp(t)'); 
+
+set(gca,'FontSize',20);
+
+set(gcf,'Color','w');
+
 toc 
 
 %% functions 
 % training function
-function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,K8Sample) 
+function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,lagVector) 
     actor.NN.alpha = stepSize; % initialize step size level 
     for epCntr = 1:1:1 % start loop through episodes (outer loop of earlier code maintained, but there are no episodes here)
         currentTimeStamp = 1; % initialize time stamp
@@ -262,12 +278,8 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
     
         %% sample SPs and DV(s)
         % determine SP changes and times of these changes
-        spSample.sampleTimes = randi([1,p.Tf],1,spSample.nmberTimes);
+        spSample.sampleTimes = round(linspace(1,p.Tf,spSample.nmberTimes)); %randi([1,p.Tf],1,spSample.nmberTimes);
         spSample.SP_samples = spSample.setPoint_low + (spSample.setPoint_high - spSample.setPoint_low)*rand(1,spSample.nmberTimes);
-
-        % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
-        K8Sample.sampleTimes = randi([1,p.Tf],1,K8Sample.nmberTimes);
-        K8Sample.K8_samples = K8Sample.K8_low + (K8Sample.K8_high - K8Sample.K8_low)*rand(1,K8Sample.nmberTimes);
 
         %% start loop through steps
         for stepCntr = 1:1:p.Tf
@@ -295,7 +307,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             %% Evaluate actor network sections
             % evaluate controller action section
-            [action,~,~] = evaluate_ReLU_tanh_three_inputs_one_output(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp));
+            [action,~,~,~,div_Flag] = evaluate_ReLU_tanh_three_inputs_one_output(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp));
     
             % scale control inputs back to actual numerical values (2023-11-26)
             [true_Us,~] = mapminmax('reverse',action,p.PS_actions);
@@ -328,26 +340,16 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                 p.crntModelCoordinate_CVDeriv = p.D_SS;
     
             end
-            
-            % adjust process parameters if required
-            
-            % process gain adjustment
-            if p.K8_Flag == 1 && p.K8_linear_Flag == 1
-                p.K8 = p.K8_sched(currentTimeStamp);
-            elseif p.K8_Flag == 1 && p.K8_random_Flag == 1
-                % assign sampled Kp changes
-                for i = 1:1:size(K8Sample.sampleTimes,2)
-                    if K8Sample.sampleTimes(i) == currentTimeStamp
-                        p.K8 = K8Sample.K8_samples(i);
-                    end
 
-                end
-            end
+            % update FIFO queue
+            lagVector = circshift(lagVector,1);
+            lagVector(1,1) = u_C;
+            true_action_lagged = lagVector(end,1);
 
             % obtain process outputs
             resolution = 1000;
             nxtTimeSpan = linspace(start,stop,resolution);
-            [t,Output] = ode45(@(t,x) ODE_set_parallel_structure_with_I(t,x,p,u_C,p.SP),nxtTimeSpan,[p.crntModelCoordinate_Y,p.crntModelCoordinate_Y_2,p.crntModelCoordinate_IntErr]');
+            [t,Output] = ode45(@(t,x) Dimless_ODE_set_parallel_structure_with_I(t,x,p,true_action_lagged,p.SP),nxtTimeSpan,[p.crntModelCoordinate_Y,p.crntModelCoordinate_Y_2,p.crntModelCoordinate_IntErr]');
 
             p.nxtModelCoordinate_Y = Output(end,1);
 
@@ -411,7 +413,13 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             agentExperience.Y_Unit_gain(stepCntr) = p.nxtModelCoordinate_Y_scaled;
 
-            agentExperience.K8(stepCntr) = p.K8;
+            % indicate whether the algorithm has diverged at a given actor
+            % learning rate
+            if div_Flag == 0
+                agentExperience.divState = 'Safe';
+            elseif div_Flag == 1
+                agentExperience.divState = 'Div';
+            end
 
             %% save policy if required based on predefined interval between saved policies 
             for polCntr = 1:1:size(Policies.savingSteps,2) % loop through the episode numbers that should be saved
@@ -444,7 +452,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
                     out_agentExperience.Y_Unit_gain(stepCntr) = agentExperience.Y_Unit_gain(stepCntr);
 
-                    out_agentExperience.K8(stepCntr) = agentExperience.K8(stepCntr);
+                    out_agentExperience.divState = agentExperience.divState;
                     
                 end 
                 
