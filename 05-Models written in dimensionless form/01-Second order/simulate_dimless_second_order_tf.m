@@ -6,13 +6,13 @@ clc;clear;%close all;
 
 %% define parameters
 param.Kp = 1;
-param.xi = 0.8;
+param.xi = 0.9;
 param.tau = 10;
 param.dead_time = 0;
 
-param.t_63_without_dead_time = approximate_t63_underdamped_system(param);
+param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-param.char_time = param.dead_time + param.t_63_without_dead_time; %param.tau/(1-param.xi^2);
+param.char_time = param.dead_time + param.t63_func(param.tau,param.xi); 
 param.Dimless_dead_time = param.dead_time/param.char_time;
 
 %% define model input
