@@ -27,11 +27,14 @@ param.tau_2 = 5; %100;
 
 param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
 param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
-param.zero_location = -1/param.tau_z;
+
 
 param.dead_time_applied = 0;
 
 param.char_time = param.dead_time_applied + param.tau_1 + param.tau_2 - param.tau_z;
+
+param.tau_z_dimless = param.tau_z/param.char_time;
+param.zero_location = -1/param.tau_z_dimless;
 
 param.Dimless_dead_time = param.dead_time_applied/param.char_time;
 
@@ -64,8 +67,8 @@ SP_trajectory = param.SP;       % initialize SP trajectory
 % number of entries in tspan vector
 nmberTspanEntries = 100;
 
-numerator_upper_time = 10000; %5000;
-Ts = 1; % sampling period
+numerator_upper_time = 100; %5000;
+Ts = 0.05; %1; % sampling period
 Tf = round(numerator_upper_time/Ts);
 
 % create FIFO queue for dead time
@@ -75,9 +78,9 @@ lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
 
 % Sample SP values (Ca')
-abs_max_SP = 0.1;
-spSample.low = -1*abs_max_SP;
-spSample.high = abs_max_SP;
+abs_max_SP = 1;%0.1;
+spSample.low = 1;%-1*abs_max_SP;
+spSample.high = 1;%abs_max_SP;
 spSample.nmberTimes = 1;
 
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples

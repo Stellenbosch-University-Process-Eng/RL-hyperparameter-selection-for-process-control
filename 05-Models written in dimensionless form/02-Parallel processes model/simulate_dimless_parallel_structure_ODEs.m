@@ -21,9 +21,11 @@ param.dead_time = 0;%500;
 
 param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
 param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
-param.zero_location = -1/param.tau_z;
 
 param.char_time = param.dead_time + param.tau_1 + param.tau_2 - param.tau_z;
+
+param.tau_z_dimless = param.tau_z/param.char_time;
+param.zero_location = -1/param.tau_z_dimless;
 
 param.scale_Kp = 1/param.Kp;
 
