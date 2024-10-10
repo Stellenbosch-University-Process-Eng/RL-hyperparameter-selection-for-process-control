@@ -10,8 +10,11 @@ param.K1 = -5;
 param.K2 = 6;
 
 % as functions of K1K2 space
+tau_z_K1K2_space = @(K1,K2) ( param.tau_1.*( K1*param.tau_2 + K2*param.tau_1 )./( K1*param.tau_2 + K2*param.tau_1 + K1*(param.tau_1 - param.tau_2) ) );
+char_time_K1K2_space = @(K1,K2) param.tau_1 + param.tau_2 - tau_z_K1K2_space(K1,K2);
+
 Kp_K1K2_space = @(K1,K2) ( K1.*param.tau_2 + K2*param.tau_1 + K1.*(param.tau_1 - param.tau_2) )/param.tau_1;
-zero_loc_K1K2_space = @(K1,K2) -1./( param.tau_1.*( K1*param.tau_2 + K2*param.tau_1 )./( K1*param.tau_2 + K2*param.tau_1 + K1*(param.tau_1 - param.tau_2) ) );
+zero_loc_K1K2_space = @(K1,K2) -1./(tau_z_K1K2_space(K1,K2)./char_time_K1K2_space(K1,K2)); %-1./( param.tau_1.*( K1*param.tau_2 + K2*param.tau_1 )./( K1*param.tau_2 + K2*param.tau_1 + K1*(param.tau_1 - param.tau_2) ) );
 
 K1_lvls = linspace(-5,0,1000); %linspace(-200,200,1000);
 K2_lvls = K1_lvls;
@@ -19,8 +22,11 @@ K2_lvls = K1_lvls;
 [KK11,KK22] = meshgrid(K1_lvls,K2_lvls);
 
 % as functions of tau1tau2 space
+tau_z_tau1tau2_space = @(tau_1,tau_2) -1./( tau_1.*( param.K1*tau_2 + param.K2*tau_1 )./( param.K1*tau_2 + param.K2*tau_1 + param.K1*(tau_1 - tau_2) ) );
+char_time_tau1tau2_space = @(tau_1,tau_2) param.tau_1 + param.tau_2 - tau_z_tau1tau2_space(tau_1,tau_2);
+
 Kp_tau1tau2_space = @(tau_1,tau_2) ( param.K1*tau_2 + param.K2*tau_1 + param.K1.*(tau_1 - tau_2) )./tau_1;
-zero_loc_tau1tau2_space = @(tau_1,tau_2) -1./( tau_1.*( param.K1*tau_2 + param.K2*tau_1 )./( param.K1*tau_2 + param.K2*tau_1 + param.K1*(tau_1 - tau_2) ) );
+zero_loc_tau1tau2_space = @(tau_1,tau_2) -1./(tau_z_tau1tau2_space(tau_1,tau_2)./char_time_tau1tau2_space(tau_1,tau_2)); %-1./( tau_1.*( param.K1*tau_2 + param.K2*tau_1 )./( param.K1*tau_2 + param.K2*tau_1 + param.K1*(tau_1 - tau_2) ) );
 
 tau1_lvls = linspace(0,1,1000);
 tau2_lvls = tau1_lvls;
