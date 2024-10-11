@@ -22,7 +22,7 @@ NN.linearActM = 1;
 %% define model parameters
 param.Kp = 1;
 param.dead_time = 0;
-param.tau = 0.5;
+param.tau = 10;%0.5;
 
 param.char_time = param.tau + param.dead_time;
 param.Dimless_dead_time = param.dead_time/(param.tau + param.dead_time);
@@ -113,7 +113,7 @@ for currentTimeStamp = 1:1:Tf
     % calculate dCV/dt
     dYdt = zeros(2,size(t,1));
     for i = 1:length(t)
-        dYdt(:,i) = ODE_first_order_tf_with_I(t(i),Output(i),param,true_action_lagged,param.SP);
+        dYdt(:,i) = dimless_ODE_first_order_tf_with_I(t(i),Output(i),param,true_action_lagged,param.SP);
     end
 
     Mx_CL_trajectory = [Mx_CL_trajectory;Output(end,:)]; % update history of dynamic model states

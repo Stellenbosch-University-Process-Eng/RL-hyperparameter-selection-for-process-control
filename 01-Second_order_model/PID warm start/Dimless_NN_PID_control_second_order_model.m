@@ -22,12 +22,12 @@ NN.linearActM = 1;
 
 %% define model parameters
 param.Kp = 1;
-param.xi = 0.5; %0.01;
+param.xi = 0.95; %0.01;
 param.tau = 10;%50;
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-param.dead_time_applied = 10;
+param.dead_time_applied = 0;
 param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
 param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
 param.Dimless_dead_time = param.dead_time_applied/param.char_time;
@@ -70,16 +70,16 @@ lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
 
 % Sample SP values (Ca')
-abs_max_SP = 0.1;
-spSample.low = -1*abs_max_SP;
-spSample.high = abs_max_SP;
+abs_max_SP = 1;%0.1;
+spSample.low = 1;%-1*abs_max_SP;
+spSample.high = 1;%abs_max_SP;
 spSample.nmberTimes = 1;
 
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples
 
 % specify paths for preprocessing- and postprocessing data
-filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\state_scaling_structure.mat"; % state scaling
-filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
+filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\state_scaling_structure.mat"; % state scaling
+filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
 load(filename_state_scaling_structure); % load state scaling data
