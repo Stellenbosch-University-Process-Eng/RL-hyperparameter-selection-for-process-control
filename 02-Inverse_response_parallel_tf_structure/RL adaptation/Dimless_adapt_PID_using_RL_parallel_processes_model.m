@@ -330,7 +330,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                 p.crntModelCoordinate_Y_2 = p.nxtModelCoordinate_Y_2;
                 p.crntModelCoordinate_IntErr = p.nxtModelCoordinate_IntErr;
 
-                p.crntModelCoordinate_CVDeriv = p.nxtModelCoordinate_scaledCVDeriv; %p.nxtModelCoordinate_CVDeriv;
+                p.crntModelCoordinate_CVDeriv = p.nxtModelCoordinate_CVDeriv;
     
             elseif currentTimeStamp == 1
                 p.crntModelCoordinate_Y = p.Y_1_SS;
@@ -357,24 +357,18 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             p.nxtModelCoordinate_IntErr = Output(end,3);
 
-            % calculate scaled CV 
-            p.nxtModelCoordinate_Y_scaled = p.scale_Kp*p.nxtModelCoordinate_Y;
+            % calculate dCV/dt
+            dYdt = zeros(3,size(t,1));
+            for i = 1:length(t)
+                dYdt(:,i) = Dimless_ODE_set_parallel_structure_with_I(t(i),Output(i,:),p,u_C,p.SP);
+            end
 
-            % calculate scaled dCV/dt
-            CV_scaled_trajectory = p.scale_Kp*Output(:,1);
-            dCVdt_scaled_trjectory = diff(CV_scaled_trajectory)./diff(t);
-            p.nxtModelCoordinate_scaledCVDeriv = dCVdt_scaled_trjectory(end,1);
-%             dYdt = zeros(3,size(t,1));
-%             for i = 1:length(t)
-%                 dYdt(:,i) = ODE_set_parallel_structure_with_I(t(i),Output(i,:),p,u_C,p.SP);
-%             end
-
-%             p.nxtModelCoordinate_CVDeriv = dYdt(1,end); % derivative of CV
+            p.nxtModelCoordinate_CVDeriv = dYdt(1,end); % derivative of CV
 
             %% scale E(t), integral error, and derivative of CV (RL agent's states)
-            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y_scaled;%p.nxtModelCoordinate_Y;    % feedback error
+            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y;    % feedback error
             true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr;        % integral error
-            true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_scaledCVDeriv; %p.nxtModelCoordinate_CVDeriv;       % derivative of CV
+            true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_CVDeriv;       % derivative of CV
 
             % scale states
             [nxtStatesScaled,~] = mapminmax('apply',[true_nxtState_1(currentTimeStamp),true_nxtState_2(currentTimeStamp),true_nxtState_3(currentTimeStamp)]',p.PS_states); % scale inputs
@@ -410,8 +404,6 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             agentExperience.Y(stepCntr) = p.nxtModelCoordinate_Y;
             agentExperience.Y_2(stepCntr) = p.nxtModelCoordinate_Y_2;
-
-            agentExperience.Y_Unit_gain(stepCntr) = p.nxtModelCoordinate_Y_scaled;
 
             % indicate whether the algorithm has diverged at a given actor
             % learning rate
@@ -449,8 +441,6 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
                     out_agentExperience.Y(stepCntr) = agentExperience.Y(stepCntr);
                     out_agentExperience.Y_2(stepCntr) = agentExperience.Y_2(stepCntr);
-
-                    out_agentExperience.Y_Unit_gain(stepCntr) = agentExperience.Y_Unit_gain(stepCntr);
 
                     out_agentExperience.divState = agentExperience.divState;
                     

@@ -68,7 +68,7 @@ SP_trajectory = param.SP;       % initialize SP trajectory
 nmberTspanEntries = 100;
 
 numerator_upper_time = 100; %5000;
-Ts = 0.05; %1; % sampling period
+Ts = 0.05; % sampling period
 Tf = round(numerator_upper_time/Ts);
 
 % create FIFO queue for dead time
@@ -86,8 +86,8 @@ spSample.nmberTimes = 1;
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples
 
 % specify paths for preprocessing- and postprocessing data
-filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\state_scaling_structure.mat"; % state scaling
-filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\action_scaling_structure.mat"; % control input scaling 
+filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\state_scaling_structure.mat"; % state scaling
+filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
 load(filename_state_scaling_structure); % load state scaling data
@@ -124,17 +124,23 @@ for currentTimeStamp = 1:1:Tf
     tspan = linspace(currentTimeStamp*Ts,(currentTimeStamp + 1)*Ts,nmberTspanEntries);
     [t,Output] = ode45(@(t,y) Dimless_ODE_set_parallel_structure_with_I(t,y,param,true_action,param.SP),tspan,[Mx_k(1,1),Mx_k(1,2),Mx_k(1,3)]');
 
-    % calculate scaled CV 
-    scaled_Outputs = param.scale_Kp.*Output(:,1);
+%     % calculate scaled CV 
+%     scaled_Outputs = param.scale_Kp.*Output(:,1);
 
-    % calculate scaled dCV/dt
-    dCVdt_scaled_trjectory = diff(Output(:,1))./diff(t);
+%     % calculate scaled dCV/dt
+%     dCVdt_scaled_trjectory = diff(Output(:,1))./diff(t);
+
+    % calculate dCV/dt
+    dYdt = zeros(3,size(t,1));
+    for i = 1:length(t)
+        dYdt(:,i) = Dimless_ODE_set_parallel_structure_with_I(t(i),Output(i,:),param,true_action_lagged,param.SP);
+    end
 
     Mx_CL_trajectory = [Mx_CL_trajectory;Output(end,:)]; % update history of dynamic model states
 
-    S_1_k_plus_one = param.SP(1) - scaled_Outputs(end,1);%Output(end,1);
+    S_1_k_plus_one = param.SP(1) - Output(end,1);
     S_2_k_plus_one = Output(end,3);
-    S_3_k_plus_one = dCVdt_scaled_trjectory(end,1); % derivative of CV
+    S_3_k_plus_one = dYdt(1,end); %dCVdt_scaled_trjectory(end,1); % derivative of CV
 
     S_append = [S_1_k_plus_one,S_2_k_plus_one,S_3_k_plus_one];
     % extend saved trajectories
@@ -154,7 +160,7 @@ yline(0,'b--','LineWidth',2);
 
 lgnd_1 = legend("E^' (kmol/m^3)","Goal");
 
-xlabel('Time (min)'); ylabel("E^' (kmol/m^3)");
+xlabel("t' (-)"); ylabel("E^' (-)");
 
 xlim([0,numerator_upper_time]);
 
@@ -165,15 +171,15 @@ stairs(0:Ts:numerator_upper_time,SP_trajectory,'b--','LineWidth',2);
 set(gca,'gridAlpha',0.8,'FontSize',25);
 grid off;
 
-lgnd_2 = legend("E^' (kmol/m^3)","SP_C_A (kmol/m^3)");
+lgnd_2 = legend("E^' (kmol/m^3)","SP (-)");
 
-xlabel('Time (min)'); ylabel("C_A^' (kmol/m^3)");
+xlabel("t' (-)"); ylabel("C_A^' (kmol/m^3)");
 
 xlim([0,numerator_upper_time]);
 
 subplot(2,2,3)
 plot(0:Ts:numerator_upper_time,a_CL_trajectory,'k-','LineWidth',2);
-xlabel('Time (min)'); ylabel("a = F_c (m^3/min)");
+xlabel("t' (-)"); ylabel("a (-)");
 set(gca,'gridAlpha',0.8,'FontSize',25);
 
 toc
