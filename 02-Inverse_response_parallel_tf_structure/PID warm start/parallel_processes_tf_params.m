@@ -17,8 +17,8 @@ param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( pa
 
 param.char_time = param.tau_1 + param.tau_2 - param.tau_z;
 
-param.implicit_tau_z_dimless = param.tau_z/param.char_time;
-param.implicit_zero_location = -1/param.implicit_tau_z_dimless;
+param.tau_z_dimless = param.tau_z/param.char_time;
+param.zero_location = -1/param.tau_z_dimless;
 
 param.scale_Kp = 1/param.Kp;
 
