@@ -84,6 +84,7 @@ param.dead_time_applied = 0;
 param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
 param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
 param.Dimless_dead_time = param.dead_time_applied/param.char_time;
+param.Dimless_time_constant = param.tau/param.char_time;
 
 %% initialise states
 % RL agent
@@ -117,28 +118,13 @@ param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
-% controller tuning (DS-d tuning method)
-param.tau_c_setting = 10;%70; % desired closed-loop time constant
+% IMC PID tuning parameters
+param.tau_c = 0.7;%10; % desired closed-loop time constant
 
-param.Kc_num = @(tau_c) param.tau^2*3*tau_c - tau_c.^3;
-param.Kc_den = @(tau_c) tau_c.^3;
-
-
-param.TI_num = @(tau_c) param.Kc_num(tau_c);
-param.TI_den = @(tau_c) param.tau^2;
-
-param.Td_num = @(tau_c) 3*tau_c.^2*param.tau^2 - 2*param.xi*param.tau*tau_c.^3;
-param.Td_den = @(tau_c) param.tau^2*3*tau_c - tau_c.^3;
-
-
-param.Kc_func = @(tau_c) (param.Kc_num(tau_c)./param.Kc_den(tau_c))/param.Kp; % PID controller gain
-param.TI_func = @(tau_c) param.TI_num(tau_c)./param.TI_den(tau_c); % PID controller integral time
-param.Td_func = @(tau_c) param.Td_num(tau_c)./param.Td_den(tau_c); % PID controller derivative time
-
-param.Kc = 0;%param.Kc_func(param.tau_c_setting);
-param.TI = param.TI_func(param.tau_c_setting);
-param.Td = param.Td_func(param.tau_c_setting);
-param.PID_bias = 0; % controller bias
+param.Kc = (1/param.Kp)*( 2*param.xi*param.Dimless_time_constant/(param.tau_c + param.Dimless_dead_time) );
+param.TI = 2*param.xi*param.Dimless_time_constant;
+param.Td = ( param.Dimless_time_constant^2 )/2*param.xi*param.Dimless_time_constant;
+param.PID_bias = 0;
 
 %% bounds for reward scaling
 R_bounds.low = 0;                         % low bound for squared error reward function

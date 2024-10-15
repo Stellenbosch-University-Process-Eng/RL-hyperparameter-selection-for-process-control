@@ -6,51 +6,35 @@ clc;clear;close all;
 rng(1)
 
 %% generate training data
-% controller tuning
-% calculate gains and time constants
-param.K1 = -1;
-param.K3 = 1;
-param.tau_A = 10;
+% model parameters
+param.K_1 = -0.7; %-1;%-5;
+param.K_2 = 1;%6;
+param.tau_1 = 1;%5; %10;
+param.tau_2 = 5; %100;
 
-param.K6 = 0;
-param.K8 = -2; %1.2;%0;%-2;
-param.tau_T = 10;
+param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
+param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
 
-param.tau_c = 10; % closed-loop time constant (this is the tuning constant)
 
-param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
+param.dead_time_applied = 0;
 
-% Calculate damping coefficient
-damping_num = (param.tau_A + param.tau_T)/(1 - param.K1*param.K6);
-damping_den = 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 ));
-xi = damping_num/damping_den;
+param.tau_c = 8;%0.7;%10; % desired closed-loop time constant
 
-% calculate term multiplied with s in numerator of overall transfer function
-s_coeff = param.K3*param.tau_T/(param.K3 + param.K1*param.K8);
+param.char_time = param.dead_time_applied + param.tau_1 + param.tau_2 - param.tau_z;
 
-% calculate overall process gain
-Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
+param.tau_z_dimless = param.tau_z/param.char_time;
+param.zero_location = -1/param.tau_z_dimless;
 
-% Calculate tuning constants for PID control using DS-d tuning relations
-% as these are not set up for RHP zeros specifically.
-param.tau_t_A = param.K3*param.tau_T/(param.K3 + param.K1*param.K8); % this is the coefficient in front of the s in the numerator of the transfer function
-param.tau_2 = ( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) ) + sqrt( ( (param.tau_A + param.tau_T)/( 1-param.K1*param.K6 ) )^2 - 4*(param.tau_A*param.tau_T)/(1-param.K1*param.K6) ) )/2;
-param.tau_1 = ( (param.tau_A*param.tau_T)/(1-param.K1*param.K6) )/param.tau_2;
+param.Dimless_dead_time = param.dead_time_applied/param.char_time;
+param.Dimless_tau_1 = param.tau_1/param.char_time;
+param.Dimless_tau_2 = param.tau_2/param.char_time;
 
-param.K_Kc_numerator = 3*param.tau_c^2*param.tau_t_A + (param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A)*(3*param.tau_c - param.tau_t_A) - param.tau_c^3;
-param.K_Kc_denominator = ( param.tau_c - param.tau_t_A )^3;
-param.K_Kc = param.K_Kc_numerator/param.K_Kc_denominator;
+param.scale_Kp = 1/param.Kp; % ensures that overall process gain is equal to one
 
-param.TI_numerator = param.K_Kc_numerator;
-param.TI_denominator = param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 - param.tau_t_A )*param.tau_t_A;
-
-param.Td_numerator = ( param.tau_t_A - param.tau_1 - param.tau_2 )*param.tau_c^3 + 3*param.tau_c^2*param.tau_1*param.tau_2 - param.tau_1*param.tau_2*param.tau_t_A*(3*param.tau_c - param.tau_t_A);
-param.Td_denominator = 3*param.tau_c^2*param.tau_t_A + ( param.tau_1*param.tau_2 - ( param.tau_1 + param.tau_2 )*param.tau_t_A )*( 3*param.tau_c - param.tau_t_A ) - param.tau_c^3;
-
-param.Kc = 0.001;%0.05;%param.K_Kc/Kp;%0.01; % PID controller gain
-param.TI = 1;%param.TI_numerator/param.TI_denominator;%0.1; % PID controller integral time
-param.Td = param.Td_numerator/param.Td_denominator;%10; % PID controller derivative time
-param.PID_bias = 0; % controller bias
+param.Kc = ( param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless )/( param.tau_c + param.Dimless_dead_time );
+param.TI = param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless;
+param.Td = ( param.Dimless_tau_1*param.Dimless_tau_2 - (param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless)*param.tau_z_dimless )/( param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless );
+param.PID_bias = 0;
 
 %% generate training data
 PID = @(e,i,d) param.Kc*( e + (1/param.TI)*i - param.Td*d) + param.PID_bias; % PID control equation

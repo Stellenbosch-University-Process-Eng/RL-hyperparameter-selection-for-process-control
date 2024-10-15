@@ -9,7 +9,7 @@ tic
 
 %% specify path to warm-starting policy
 % filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\PID_warm_parallel_processes_model.mat";
-filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\PID_warm_first_order_model.mat";
+filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\00-warm starts at dead times\PID_warm_dt0_K1min07.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\PID_warm_first_order_model.mat";
 
 %% load warm-starting policy
 load(filename_warm_policy);
@@ -20,9 +20,9 @@ NN.linearActM = 1;
 % load(filename_warm_net_obj);
 
 % model parameters
-param.K_1 = -1;%-5;
-param.K_2 = 6;
-param.tau_1 = 5; %10;
+param.K_1 = -0.7;%-1;%-5;
+param.K_2 = 1;%6;
+param.tau_1 = 1;%5; %10;
 param.tau_2 = 5; %100;
 
 param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
@@ -86,8 +86,8 @@ spSample.nmberTimes = 1;
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples
 
 % specify paths for preprocessing- and postprocessing data
-filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\state_scaling_structure.mat"; % state scaling
-filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\action_scaling_structure.mat"; % control input scaling 
+filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\00-warm starts at dead times\state_scaling_dt0_K1min07.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\state_scaling_structure.mat"; % state scaling
+filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\00-warm starts at dead times\action_scaling_dt0_K1min07.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\02-Inverse_response_parallel_tf_structure\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
 load(filename_state_scaling_structure); % load state scaling data
