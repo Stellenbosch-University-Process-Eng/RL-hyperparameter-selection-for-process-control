@@ -9,7 +9,7 @@ rng(1)
 param.U = 'NNN'; % only include E and I as states
 
 %% set interval between reported step numbers 
-param.reportingVec = 1000:1000:100000;      
+param.reportingVec = 1000:1000:1e6;%100000;      
 
 tic % start measuring wall time
 
@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % specify path to warm-starting policy
-filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\PID_warm_first_order_model.mat";
+filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\PID_warm_dt_0.mat";
 B = load(filename_warm_started_policy);
 actor.NN = B.NN; 
 actor.NN.linearActM = 1;                % gradient of linear output activation function 
@@ -56,8 +56,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat";
-filename_action_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat";
+filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\state_scaling_PID_warm_dt_0.mat";
+filename_action_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0.mat";
 
 load(filename_state_scaling_structure); % state scaling
 load(filename_action_scaling_structure); % action scaling
@@ -74,12 +74,13 @@ timeLimit = 1000;
 %% parameter values and steady state determination
 % dynamic model's parameters
 param.Kp = 1;
-param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
-param.tau = 10; %100;%1000;%0.5;
+% param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
+param.tau = 10; 
 
-param.dead_time_applied = 0; %90;%40;%30; %25; %20; %25;%20;%15;
-param.char_time = param.tau + param.dead_time_applied; %param.dead_time;
-param.Dimless_dead_time = param.dead_time_applied/param.char_time; % param.dead_time_applied/(param.tau + param.dead_time_applied); %param.dead_time/(param.tau + param.dead_time);
+param.dead_time_applied = 0; 
+
+param.char_time = param.tau + param.dead_time_applied; 
+param.Dimless_dead_time = param.dead_time_applied/param.char_time; 
 param.Dimless_time_constant = param.tau/param.char_time;
 
 %% initialise states
@@ -100,7 +101,7 @@ a_SS = 0; % initial value of controller action
 param.SP = param.Y_SS;           % set point
 
 %% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
+param.explorationStepVec = 1:1000:1e6;%100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -110,7 +111,7 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.1;%0.05; %0.1;      % process time associated with transition from T to (T + 1)
+param.sampling_period = 0.05; %0.1;      % process time associated with transition from T to (T + 1)
 param.nmberOfSteps = 10000;%5000;%1000;%10000;%1000;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -138,7 +139,7 @@ lagVector(:,1) = a_SS;
 abs_max_SP = 1;
 spSample.setPoint_low = 0;%-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
-spSample.nmberTimes = 10; 
+spSample.nmberTimes = 20;%10; 
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -151,9 +152,9 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10;%50; % number of step size levels to consider
+nmberOfStepSizeLevels = 4;%10;%50; % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
-high_stepSizeBound = 1e-3; %5e-3;     % upper bound for step sizes
+high_stepSizeBound = 1.11e-4; %1e-3; %5e-3;     % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -228,7 +229,7 @@ delete(myPool)
 
 %% plots
 
-lr_to_plot = 2;%6;
+lr_to_plot = 4;%6;
 
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section
