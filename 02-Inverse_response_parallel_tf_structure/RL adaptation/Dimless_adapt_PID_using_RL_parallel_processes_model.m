@@ -73,25 +73,28 @@ timeLimit = 1000;
 
 %% parameter values and steady state determination
 % model parameters
-param.K_1 = -1;%-5;
-param.K_2 = 6;
-param.tau_1 = 10;
-param.tau_2 = 100;
-param.dead_time = 500;
+param.K_2 = 1;
+
+x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, tau_1, and tau_2
+param.phi_4 = 0.5; % set dimensionless lead time constant
+target_phi = [0.5,0.5]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
+[param.dead_time_applied,param.tau_1,param.tau_2,~,param.K_1,phi] = initialise_parallel_processes_model(x0,param.phi_4,target_phi);
 
 param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
 param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
-param.zero_location = -1/param.tau_z;
 
-param.dead_time_applied = 0;
+param.tau_c = 1; % desired closed-loop time constant
 
 param.char_time = param.dead_time_applied + param.tau_1 + param.tau_2 - param.tau_z;
+
+param.tau_z_dimless = param.tau_z/param.char_time;
+param.zero_location = -1/param.tau_z_dimless;
 
 param.Dimless_dead_time = param.dead_time_applied/param.char_time;
 param.Dimless_tau_1 = param.tau_1/param.char_time;
 param.Dimless_tau_2 = param.tau_2/param.char_time;
 
-param.scale_Kp = 1/param.Kp;
+param.scale_Kp = 1/param.Kp; % ensures that overall process gain is equal to one
 
 %% initialise states
 % RL agent
