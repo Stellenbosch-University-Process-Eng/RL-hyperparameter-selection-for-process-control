@@ -9,7 +9,7 @@ rng(1)
 % model parameters and controller tuning
 param.K_2 = 1;
 
-x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, 
+x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, tau_1, and tau_2
 param.phi_4 = 0.5; % set dimensionless lead time constant
 target_phi = [0.5,0.5]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
 [param.dead_time_applied,param.tau_1,param.tau_2,~,param.K_1,phi] = initialise_parallel_processes_model(x0,param.phi_4,target_phi);
