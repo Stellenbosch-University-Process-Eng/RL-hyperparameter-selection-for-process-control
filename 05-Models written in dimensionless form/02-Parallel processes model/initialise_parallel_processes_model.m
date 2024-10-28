@@ -25,7 +25,7 @@ function [dead_time,tau_1,tau_2,tauz,K_1,phi] = initialise_parallel_processes_mo
 
     % calculate values of tauz, K1, phi1, phi2, and phi3
     tauz = (phi_4 / (1 + phi_4)) * (dead_time + tau_1 + tau_2);
-    K_1 = ( tauz*tau_1 + tau_1^2 )/( tauz*tau_2 + tauz*( tau_1 - tau_2 ) - tau_1*tau_2 );
+    K_1 = ( -1*tauz*tau_1 + tau_1^2 )/( tauz*tau_2 + tauz*( tau_1 - tau_2 ) - tau_1*tau_2 );
     
     phi = calculate_phi([dead_time,tau_1,tau_2], phi_4);
 
