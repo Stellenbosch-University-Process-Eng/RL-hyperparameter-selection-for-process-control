@@ -6,19 +6,18 @@ clc;clear;close all;
 rng(1)
 
 %% generate training data
-% model parameters
-param.K_1 = -0.7; %-1;%-5;
-param.K_2 = 1;%6;
-param.tau_1 = 1;%5; %10;
-param.tau_2 = 5; %100;
+% model parameters and controller tuning
+param.K_2 = 1;
+
+x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, 
+param.phi_4 = 0.5; % set dimensionless lead time constant
+target_phi = [0.5,0.5]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
+[param.dead_time_applied,param.tau_1,param.tau_2,~,param.K_1,phi] = initialise_parallel_processes_model(x0,param.phi_4,target_phi);
 
 param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
 param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
 
-
-param.dead_time_applied = 0;
-
-param.tau_c = 8;%0.7;%10; % desired closed-loop time constant
+param.tau_c = 1; % desired closed-loop time constant
 
 param.char_time = param.dead_time_applied + param.tau_1 + param.tau_2 - param.tau_z;
 
