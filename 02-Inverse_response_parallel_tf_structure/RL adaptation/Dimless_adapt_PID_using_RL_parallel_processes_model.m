@@ -9,7 +9,7 @@ rng(1)
 param.U = 'NNN'; % only include E and I as states
 
 %% set interval between reported step numbers 
-param.reportingVec = 1000:1000:100000;      
+param.reportingVec = 1000:1000:1e6;      
 
 tic % start measuring wall time
 
@@ -112,7 +112,7 @@ a_SS = 0; % initial value of controller action
 param.SP = param.Y_1_SS;           % set point
 
 %% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:100000; % time interval beween two successive exploratory changes in integral error 
+param.explorationStepVec = 1:1000:1e6; % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -122,27 +122,26 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.1;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 10000; %20000;%100000;         % number of steps per episode
+param.sampling_period = 0.05;      % process time associated with transition from T to (T + 1)
+param.nmberOfSteps = 10000;          % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
 % IMC PID tuning parameters
-param.tau_c = 8;%0.7;%10; % desired closed-loop time constant
+param.tau_c = 1; % desired closed-loop time constant
 
 param.Kc = ( param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless )/( param.tau_c + param.Dimless_dead_time );
 param.TI = param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless;
 param.Td = ( param.Dimless_tau_1*param.Dimless_tau_2 - (param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless)*param.tau_z_dimless )/( param.Dimless_tau_1 + param.Dimless_tau_2 - param.tau_z_dimless );
 param.PID_bias = 0;
 
-
 %% bounds for reward scaling
 R_bounds.low = 0;                         % low bound for squared error reward function
 R_bounds.high = 1;                        % high bound for squared error reward function
 
 %% create FIFO queue for dead time
-lag = param.Dimless_dead_time + (param.sampling_period/2); % 1.5; 
+lag = param.Dimless_dead_time + (param.sampling_period/2); 
 lag_k = round(lag/param.sampling_period);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
@@ -152,7 +151,7 @@ lagVector(:,1) = a_SS;
 abs_max_SP = 1; %0.1;%1;
 spSample.setPoint_low = 0; %-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
-spSample.nmberTimes = 10; 
+spSample.nmberTimes = 20; 
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -165,7 +164,7 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10; % number of step size levels to consider
+nmberOfStepSizeLevels = 20; % number of step size levels to consider
 low_stepSizeBound = 0;      % lower bound for step sizes
 high_stepSizeBound = 1e-3;  % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
