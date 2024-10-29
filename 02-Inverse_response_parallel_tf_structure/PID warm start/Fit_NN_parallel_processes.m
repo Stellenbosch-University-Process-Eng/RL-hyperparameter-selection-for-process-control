@@ -7,8 +7,8 @@ rng(1)
 
 %% generate training data
 % model parameters and controller tuning
-param.phi_4 = 0.5; % set dimensionless lead time constant
-target_phi = [0.5,0.5]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
+param.phi_4 = 0.9; % set dimensionless lead time constant
+target_phi = [0.9,0.8]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
 
 param.K_2 = 1;
 

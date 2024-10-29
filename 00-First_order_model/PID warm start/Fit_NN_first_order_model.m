@@ -1,14 +1,14 @@
 %% Code used to fit a neural network to a PID control policy.
 %% Name: Edward Bras
 %% Date: 2024-08-04
-clc;clear;close all;
+clc;clearvars -except ans;close all;
 
 rng(1)
 
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.dead_time = 0;%0.01;
+param.dead_time = 90; %40; %23.3; %15; %10;%6.67; %4.29; %2.5; %1.11; %0;
 param.tau = 10;%0.5;
 
 % % controller tuning (DS-d tuning method)
@@ -31,8 +31,8 @@ param.tau = 10;%0.5;
 % param.PID_bias = 0; % controller bias
 
 %% IMC PID tuning parameters
-param.tau_c = 0.7;%10; % desired closed-loop time constant
 param.char_time = param.tau + param.dead_time;
+param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
 param.Dimless_dead_time = param.dead_time/param.char_time;
 param.Dimless_time_constant = param.tau/param.char_time;
 

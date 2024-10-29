@@ -118,7 +118,7 @@ fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
 % IMC PID tuning parameters
-param.tau_c = 0.7;%10; % desired closed-loop time constant
+param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
 param.Kc = (1/param.Kp)*( (param.Dimless_time_constant + param.Dimless_dead_time/2)/(param.tau_c + param.Dimless_dead_time/2) );
 param.TI = param.Dimless_time_constant + param.Dimless_dead_time/2;
 param.Td = param.Dimless_time_constant*param.Dimless_dead_time/( 2*param.Dimless_time_constant + param.Dimless_dead_time );
@@ -152,9 +152,9 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 4;%10;%50; % number of step size levels to consider
+nmberOfStepSizeLevels = 4;%50; % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
-high_stepSizeBound = 1.11e-4; %1e-3; %5e-3;     % upper bound for step sizes
+high_stepSizeBound = 1e-3; %1.11e-4; %1e-3; %5e-3;     % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -229,7 +229,7 @@ delete(myPool)
 
 %% plots
 
-lr_to_plot = 4;%6;
+lr_to_plot = 3;%6;
 
 % visualise the total rewards obtained during training as a function of the
 % learning rate associated with the controller action section

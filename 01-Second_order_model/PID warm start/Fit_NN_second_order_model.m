@@ -8,9 +8,9 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.95;
+param.xi = 0.1;
 param.tau = 10;%50;
-param.dead_time_applied = 0;
+param.dead_time_applied = 399.71; %5.68;
 
 % % controller tuning (DS-d tuning method)
 % param.tau_c = 70; % desired closed-loop time constant
@@ -33,7 +33,7 @@ param.dead_time_applied = 0;
 % param.PID_bias = 0; % controller bias
 
 %% IMC PID tuning parameters
-param.tau_c = 0.7;%10; % desired closed-loop time constant
+param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
 param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
