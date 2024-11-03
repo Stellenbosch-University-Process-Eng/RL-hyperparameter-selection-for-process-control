@@ -6,11 +6,14 @@
 clc;clearvars -except ans;%close all;
 
 %% define model gains
-param.K_1 = -1;%-5;
-param.K_2 = 6;
-param.tau_1 = 5; %10;
-param.tau_2 = 5; %100;
-param.dead_time = 0;%500;
+% model parameters and controller tuning
+param.phi_4 = -0.5; % set dimensionless lead time constant
+target_phi = [0,0.4]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
+
+param.K_2 = 1;
+
+x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, tau_1, and tau_2
+[param.dead_time,param.tau_1,param.tau_2,~,param.K_1,phi] = initialise_parallel_processes_model(x0,param.phi_4,target_phi);
 
 %% calculate derived process parameters (gain of overall transfer function and zero location)
 % param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
