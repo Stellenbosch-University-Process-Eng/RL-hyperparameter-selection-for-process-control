@@ -228,7 +228,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);   %                                                                                   % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                       % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -269,7 +269,8 @@ end
 %%
 % delete(myPool)
 
-filename = '/scratch3/20068530/dt_06_batch_3_SP_step_constraint.mat';
+% filename = '/scratch3/20068530/dt_06_batch_3_SP_step_constraint.mat';
+filename = '/scratch3/20068530/dt_06_batch_1_debug';
 save(filename,"-v7.3");
 
 toc 
@@ -410,7 +411,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             % calculate dCV/dt
             dYdt = zeros(2,size(t,1));
             for i = 1:length(t)
-                dYdt(:,i) = ODE_first_order_tf_with_I(t(i),Output(i),p,true_action_lagged,p.SP);
+                dYdt(:,i) = dimless_ODE_first_order_tf_with_I(t(i),Output(i),p,true_action_lagged,p.SP); % ODE_first_order_tf_with_I(t(i),Output(i),p,true_action_lagged,p.SP);
             end
             p.nxtModelCoordinate_CVDeriv = dYdt(1,end); % derivative of CV
 
