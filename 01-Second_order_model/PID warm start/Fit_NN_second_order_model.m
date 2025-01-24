@@ -10,27 +10,8 @@ rng(1)
 param.Kp = 1;
 param.xi = 0.1; %0.3; %0.5; %0.7; %0.9; %0.1;
 param.tau = 10;%50;
-param.Dimless_dead_time = 0.6; %0.4; %0.2; %0; %param.dead_time_applied/param.char_time;
+param.Dimless_dead_time = 0.6; 
 
-% % controller tuning (DS-d tuning method)
-% param.tau_c = 70; % desired closed-loop time constant
-% 
-% 
-% param.Kc_num = param.tau^2*3*param.tau_c - param.tau_c^3;
-% param.Kc_den = param.tau_c^3;
-% 
-% 
-% param.TI_num = param.Kc_num;
-% param.TI_den = param.tau^2;
-% 
-% param.Td_num = 3*param.tau_c^2*param.tau^2 - 2*param.xi*param.tau*param.tau_c^3;
-% param.Td_den = param.tau^2*3*param.tau_c - param.tau_c^3;
-% 
-% 
-% param.Kc = (param.Kc_num/param.Kc_den)/param.Kp; % PID controller gain
-% param.TI = param.TI_num/param.TI_den; % PID controller integral time
-% param.Td = param.Td_num/param.Td_den; % PID controller derivative time
-% param.PID_bias = 0; % controller bias
 
 %% IMC PID tuning parameters
 param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
