@@ -8,9 +8,9 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.1;
+param.xi = 0.1; %0.3; %0.5; %0.7; %0.9; %0.1;
 param.tau = 10;%50;
-param.Dimless_dead_time = 0;%param.dead_time_applied/param.char_time;
+param.Dimless_dead_time = 0.6; %0.4; %0.2; %0; %param.dead_time_applied/param.char_time;
 
 % % controller tuning (DS-d tuning method)
 % param.tau_c = 70; % desired closed-loop time constant
