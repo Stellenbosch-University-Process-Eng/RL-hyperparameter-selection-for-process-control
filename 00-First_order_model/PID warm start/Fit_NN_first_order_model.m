@@ -8,32 +8,12 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-% param.dead_time = 90; %40; %23.3; %15; %10;%6.67; %4.29; %2.5; %1.11; %0;
 param.tau = 10;%0.5;
-
-% % controller tuning (DS-d tuning method)
-% param.tau_c = 0.7;%10; % desired closed-loop time constant
-% 
-% 
-% param.Kc_num = ( 2*param.tau*param.dead_time + param.dead_time^2/2 )*( 3*param.tau_c + param.dead_time/2 ) - 2*param.tau_c^3 - 3*param.tau_c^2*param.dead_time; % numerator for Kc calculation
-% param.Kc_den = 2*( param.tau_c + param.dead_time/2 )^3;
-% 
-% 
-% param.TI_num = param.Kc_num;
-% param.TI_den = ( 2*param.tau + param.dead_time )*param.dead_time;
-% 
-% param.Td_num = 3*param.tau_c^2*param.tau*param.dead_time + ( (param.tau*param.dead_time^2)/2 )*( 3*param.tau_c + param.dead_time/2 ) - 2*( param.tau + param.dead_time )*param.tau_c^3;
-% param.Td_den = ( 2*param.tau*param.dead_time + param.dead_time^2/2 )*( 3*param.tau_c + param.dead_time/2 ) - 2*param.tau_c^3 - 3*param.tau_c^2*param.dead_time;
-% 
-% param.Kc = (param.Kc_num/param.Kc_den)/param.Kp; %-0.01; % PID controller gain
-% param.TI = param.TI_num/param.TI_den; %1; % PID controller integral time
-% param.Td = param.Td_num/param.Td_den; %1; % PID controller derivative time
-% param.PID_bias = 0; % controller bias
 
 %% IMC PID tuning parameters
 param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
 
-param.Dimless_dead_time = 0.6; %param.dead_time/param.char_time;
+param.Dimless_dead_time = 0.9; %param.dead_time/param.char_time;
 param.dead_time = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time;
 param.Dimless_time_constant = param.tau/param.char_time;
