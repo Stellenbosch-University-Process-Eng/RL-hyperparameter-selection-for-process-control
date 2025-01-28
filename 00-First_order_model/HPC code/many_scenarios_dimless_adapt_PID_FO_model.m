@@ -24,7 +24,7 @@ param.avgR = 0;                               % initialize average reward
 % specify path to warm-starting policy
 % filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\PID_warm_dt_0.mat";
 % B = load(filename_warm_started_policy);
-B = load('PID_warm_dt_frac_06.mat');
+B = load('PID_warm_dt_frac_06_trainbr.mat');
 actor.NN = B.NN; 
 actor.NN.linearActM = 1;                % gradient of linear output activation function 
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions 
@@ -64,8 +64,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 % load(filename_state_scaling_structure); % state scaling
 % load(filename_action_scaling_structure); % action scaling
 
-load('state_scaling_PID_warm_dt_frac_06.mat');  % state scaling
-load('action_scaling_PID_warm_dt_frac_06.mat'); % action scaling
+load('state_scaling_warm_dt_frac_06_trainbr.mat');  % state scaling
+load('action_scaling_warm_dt_frac_06_trainbr.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states;
@@ -122,7 +122,7 @@ param.Tolerance = 0.01;
 
 %% RL agent training settings
 param.sampling_period = 0.05;       % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 10000;         % number of steps per episode
+param.nmberOfSteps = 10000;%5;         % number of steps per episode
 param.Tf = round(param.nmberOfSteps/param.sampling_period);
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
@@ -267,10 +267,10 @@ for scenarioCntr = 1:1:numberScenarios
 end
 
 %%
-% delete(myPool)
+delete(myPool)
 
 % filename = '/scratch3/20068530/dt_06_batch_3_SP_step_constraint.mat';
-filename = '/scratch3/20068530/dt_06_batch_1_debug';
+filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start.mat';
 save(filename,"-v7.3");
 
 toc 
