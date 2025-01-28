@@ -13,7 +13,7 @@ param.tau = 10;%0.5;
 %% IMC PID tuning parameters
 param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
 
-param.Dimless_dead_time = 0.9; %param.dead_time/param.char_time;
+param.Dimless_dead_time = 0.6;%0.9; %param.dead_time/param.char_time;
 param.dead_time = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time;
 param.Dimless_time_constant = param.tau/param.char_time;
@@ -60,7 +60,7 @@ net.layers{2}.initFcn = 'initnw'; % specify weight initialization algorithm
 %% specify initialization method, performance function, and training algorithm
 net.initFcn = 'initlay'; % used specified layer-to-layer initialization
 net.performFcn = 'mse';
-net.trainFcn = 'trainlm'; 
+net.trainFcn = 'trainbr';%'trainlm'; 
 
 net = configure(net,data.P_mat,data.T_mat); % configure network specifications for the data set
 
