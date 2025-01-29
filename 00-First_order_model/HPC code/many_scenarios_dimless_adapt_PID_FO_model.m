@@ -131,7 +131,7 @@ abs_max_SP = 1;
 spSample.setPoint_low = 0;%-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
 spSample.nmberTimes = 20;%10; 
-spSample.stepLim = 0.1; % step size constraint incorporated on 2024-12-04
+spSample.stepLim = 1; % step size constraint incorporated on 2024-12-04
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
