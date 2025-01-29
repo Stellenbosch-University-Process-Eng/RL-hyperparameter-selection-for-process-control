@@ -131,7 +131,7 @@ abs_max_SP = 1;
 spSample.setPoint_low = 0;%-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
 spSample.nmberTimes = 20;%10; 
-spSample.stepLim = 1;%0.1; % step size constraint incorporated on 2024-12-04
+spSample.stepLim = 0.1; % step size constraint incorporated on 2024-12-04
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
 Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
@@ -201,7 +201,7 @@ param.lag_increase_times = 1:10000:param.Tf;
 
 param.dead_time_flag = 0;
 
-numberScenarios = 10;%4;%3;%1;%2;%1; % number of scenarios to consider
+numberScenarios = 1; % number of scenarios to consider
 
 for scenarioCntr = 1:1:numberScenarios
 
@@ -248,9 +248,9 @@ for scenarioCntr = 1:1:numberScenarios
 end
 
 %%
-delete(myPool)
+% delete(myPool)
 
-filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_1.mat';
+filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_01.mat';
 save(filename,"-v7.3");
 
 toc 
