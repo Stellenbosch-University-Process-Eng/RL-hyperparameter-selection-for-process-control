@@ -6,24 +6,22 @@ clc;clearvars -except ans;close all;
 rng(1)
 
 %% Specify whether cold connections are relevant
-param.U = 'NNN'; % only include E and I as states
+param.U = 'NNN'; % do not include cold connections
 
 %% set interval between reported step numbers 
-param.reportingVec = 1000:1000:1e6;%100000;      
+param.reportingVec = 1000:1000:1e6;      
 
 tic % start measuring wall time
 
 %% start parallel pool, 2022-10-17
 % myPool = parpool('local'); 
 
-%% average reward and exploration hyperparameters
+%% average reward hyperparameters
 param.avgRAlpha = 0.5;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% initialise actor and critic networks
-% specify path to warm-starting policy
-% filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\PID_warm_dt_0.mat";
-% B = load(filename_warm_started_policy);
+% load warm-started control policy
 B = load('PID_warm_dt_frac_06_trainbr.mat');
 actor.NN = B.NN; 
 actor.NN.linearActM = 1;                % gradient of linear output activation function 
@@ -31,8 +29,6 @@ actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling 
 actor.NN.activation_type = 1;           % activation type of output layer set as linear 
 
 % Load soft active region section of actor network
-% filename_initial_soft_active_region = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\soft_active_region_initial.mat";
-% load(filename_initial_soft_active_region);
 load('soft_active_region_initial.mat');
 
 SIG.NN.alpha = 0.9;                     % learning rate for sigmoid section of the policy 
@@ -58,12 +54,6 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-% filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\state_scaling_PID_warm_dt_0.mat";
-% filename_action_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0.mat";
-% 
-% load(filename_state_scaling_structure); % state scaling
-% load(filename_action_scaling_structure); % action scaling
-
 load('state_scaling_warm_dt_frac_06_trainbr.mat');  % state scaling
 load('action_scaling_warm_dt_frac_06_trainbr.mat'); % action scaling
 
@@ -82,12 +72,6 @@ param.Kp = 1;
 % param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
 param.tau = 10; 
 
-% param.dead_time_applied = 0; 
-% 
-% param.char_time = param.tau + param.dead_time_applied; 
-% param.Dimless_dead_time = param.dead_time_applied/param.char_time; 
-% param.Dimless_time_constant = param.tau/param.char_time;
-
 param.Dimless_dead_time = 0.6;%0.9; % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
@@ -105,13 +89,10 @@ param.Y_SS = 0; % steady-state model output
 % initial controller action
 a_SS = 0; % initial value of controller action
 
-% S0 = [param.E_SS,param.I_SS,param.D_SS];          % nominal states (RL agent)
-% Mx0 = [param.Y_SS,param.I_SS];    % nominal states for dynamic model
-% u0 = a_SS;               % nominal inputs to the model
 param.SP = param.Y_SS;           % set point
 
 %% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:1e6;%100000; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
+param.explorationStepVec = 1:1000:1e6; % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -128,7 +109,7 @@ fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
 % IMC PID tuning parameters
-param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
+param.tau_c = 1; % desired closed-loop time constant
 param.Kc = (1/param.Kp)*( (param.Dimless_time_constant + param.Dimless_dead_time/2)/(param.tau_c + param.Dimless_dead_time/2) );
 param.TI = param.Dimless_time_constant + param.Dimless_dead_time/2;
 param.Td = param.Dimless_time_constant*param.Dimless_dead_time/( 2*param.Dimless_time_constant + param.Dimless_dead_time );
@@ -165,7 +146,7 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
-high_stepSizeBound = 1e-3; %1.11e-4; %1e-3; %5e-3;     % upper bound for step sizes
+high_stepSizeBound = 1e-3;      % upper bound for step sizes
 hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
 
 %% define eligibility trace vectors
@@ -228,7 +209,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                       % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);        % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -269,7 +250,6 @@ end
 %%
 delete(myPool)
 
-% filename = '/scratch3/20068530/dt_06_batch_3_SP_step_constraint.mat';
 filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_1.mat';
 save(filename,"-v7.3");
 
