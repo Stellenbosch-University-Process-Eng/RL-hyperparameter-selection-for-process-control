@@ -22,19 +22,15 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('PID_warm_dt_frac_06_trainbr.mat');
-actor.NN = B.NN; 
-actor.NN.linearActM = 1;                % gradient of linear output activation function 
-actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions 
-actor.NN.activation_type = 1;           % activation type of output layer set as linear 
+B = load('dt_0_warm_reg_NN.mat');
+actor.NN = B.NN;  
+actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
 % Load soft active region section of actor network
 load('soft_active_region_initial.mat');
 
 SIG.NN.alpha = 0.9;                     % learning rate for sigmoid section of the policy 
-SIG.NN.stdDev_defined = 0.005;          % standard deviation added to outputs of the sigmoid network 
-SIG.NN.linearActM = 1;                  % gradient of linear output activation function 
-SIG.NN.activation_type = 1;             % activation type of output layer set as linear 
+SIG.NN.stdDev_defined = 0.005;          % standard deviation added to outputs of the sigmoid network  
 
 % initialize critic parameters 
 low_centre_scaled = -1;
@@ -52,8 +48,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('state_scaling_warm_dt_frac_06_trainbr.mat');  % state scaling
-load('action_scaling_warm_dt_frac_06_trainbr.mat'); % action scaling
+load('state_scaling_dt_0_reg_NN.mat');  % state scaling
+load('action_scaling_dt_0_reg_NN.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -63,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.6;%0.9; % setting for phi_0
+param.Dimless_dead_time = 0; %0.6;%0.9; % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -137,8 +133,10 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
-high_stepSizeBound = 1e-3;      % upper bound for step sizes
-hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
+gradient_of_geom = 1e-3;        % gradient of the geometric series used for learning rates 
+arg = 2; % argument raised to a power
+
+hyperparameterValues = [low_stepSizeBound,gradient_of_geom.*arg.^(linspace(1,nmberOfStepSizeLevels,nmberOfStepSizeLevels))]; % step sizes at which to conduct training
 
 %% define eligibility trace vectors
 param.actor_lambda = 0;  % actor trace-decay parameter
@@ -243,7 +241,7 @@ end
 %%
 % delete(myPool)
 
-filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_1.mat';
+filename = '/scratch3/20068530/dt_0_regularised_start_lr_range_ID.mat';
 save(filename,"-v7.3");
 
 toc 
