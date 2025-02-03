@@ -41,6 +41,7 @@ low_centre_scaled = -1;
 high_centre_scaled = 1;
 critic = createCriticFromScratch(low_centre_scaled,high_centre_scaled);       
 
+%% Below parameters are only applicable to tanh activation in the soft active region
 % parameters for tanh output layer activation
 param.tanhPar.a = 1; % absolute value of maximum and minimum of tanh activation function
 param.tanhPar.c = 2; % "steepness" of tanh activation function
@@ -48,28 +49,18 @@ param.tanhPar.c = 2; % "steepness" of tanh activation function
 %% initialize number of nodes that are warm started
 actor.NN.k_hidden_warm = actor.NN.k_hidden;     % set warm hidden nodes equal to total number of hidden nodes 
 critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to total number of hidden nodes 
-SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes 
-
-SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes 
+SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-% load preprocessing- and postprocessing data
 load('state_scaling_warm_dt_frac_06_trainbr.mat');  % state scaling
 load('action_scaling_warm_dt_frac_06_trainbr.mat'); % action scaling
 
 param.PS_actions = PS_actions;
-param.PS_states = PS_states;
-
-%% Define time region of interest
-% define time limit to be the same as the number of time steps used to
-% so that the step scale for all dynamic responses correspond to the time 
-% scale used
-timeLimit = 1000;
+param.PS_states = PS_states; 
 
 %% parameter values and steady state determination
 % dynamic model's parameters
 param.Kp = 1;
-% param.dead_time = 10;  % NB: this value is only used for tuning - adjust "lag" parameter later in script to implement dead time in RL environment
 param.tau = 10; 
 
 param.Dimless_dead_time = 0.6;%0.9; % setting for phi_0
@@ -91,7 +82,7 @@ a_SS = 0; % initial value of controller action
 
 param.SP = param.Y_SS;           % set point
 
-%% initial action offset allowed for exploration purposes 
+%% target action offset allowed for exploration purposes 
 param.explorationStepVec = 1:1000:1e6; % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
@@ -102,9 +93,9 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05;       % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 10000;%5;         % number of steps per episode
-param.Tf = round(param.nmberOfSteps/param.sampling_period);
+param.sampling_period = 0.05;                               % execution period of the controller
+param.nmberOfSteps = 10000;%5;                              % total number of simulated time steps (measured in increments of one)
+param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
@@ -125,7 +116,7 @@ lag_k = round(lag/param.sampling_period);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
 
-%% specify SP and DV sampling
+%% specify SP sampling
 % parameters used for SP selection
 abs_max_SP = 1;
 spSample.setPoint_low = 0;%-1*abs_max_SP;
@@ -134,14 +125,14 @@ spSample.nmberTimes = 20;%10;
 spSample.stepLim = 1; % step size constraint incorporated on 2024-12-04
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
-Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
-Policies.nmberIntervals = param.Tf/Policies.savingInterval; % the number of intervals that should be saved
-Policies.savingSteps = Policies.savingInterval.*(1:1:Policies.nmberIntervals); % vector containing the episodes for which policies must be saved
+Policies.savingInterval = 100; % after how many successive controller executions should each policy be saved
+Policies.nmberIntervals = param.Tf/Policies.savingInterval; % the number of policies that should be saved
+Policies.savingSteps = Policies.savingInterval.*(1:1:Policies.nmberIntervals); % vector containing the instances of controller execution for which policies must be saved
 
 %% initialize the resolution at which agent experience must be saved
-Experience.savingInterval = 1;  % after how many successive episodes should each experience data set be saved
-Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of intervals that should be saved
-Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
+Experience.savingInterval = 1;  % after how many successive controller executions should each experience data set be saved
+Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of agent experience data sets that should be saved
+Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the instances of controller execution for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;     % number of step size levels to consider
@@ -201,8 +192,10 @@ param.lag_increase_times = 1:10000:param.Tf;
 
 param.dead_time_flag = 0;
 
-numberScenarios = 1; % number of scenarios to consider
+%% define the number of control problems that must be considered
+numberScenarios = 1; % number of SP sequences to consider
 
+%%
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -250,7 +243,7 @@ end
 %%
 % delete(myPool)
 
-filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_01.mat';
+filename = '/scratch3/20068530/dt_06_batch_1_trainbr_warm_start_deltaSP_1.mat';
 save(filename,"-v7.3");
 
 toc 
@@ -258,10 +251,10 @@ toc
 %% functions 
 % training function
 function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,lagVector,KpSample,tauSample) 
-    actor.NN.alpha = stepSize; % initialize step size level 
+    actor.NN.alpha = stepSize; % initialize step size (learning rate) 
     for epCntr = 1:1:1 % start loop through episodes (outer loop of earlier code maintained, but there are no episodes here)
         currentTimeStamp = 1; % initialize time stamp
-        %% clear state components and action
+        %% clear states and action
         clear State_1
         clear State_2
         clear State_3
