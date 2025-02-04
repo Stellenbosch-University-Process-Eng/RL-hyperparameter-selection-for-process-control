@@ -13,7 +13,7 @@ param.tau = 10;%0.5;
 %% IMC PID tuning parameters
 param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
 
-param.Dimless_dead_time = 0; %0.6;%0.9; %param.dead_time/param.char_time;
+param.Dimless_dead_time = 0.9; %0.6;%0.9; %param.dead_time/param.char_time;
 param.dead_time = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time;
 param.Dimless_time_constant = param.tau/param.char_time;
@@ -69,7 +69,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-net.trainParam.epochs = 1500;%5000;
+net.trainParam.epochs = 3000;%1500;%5000;
 % net.trainParam.goal = 0.02; 
 % net.trainParam.max_fail = 1e6;
 [net,tr] = train(net,data.P_mat,data.T_mat);
@@ -105,14 +105,14 @@ testingTargets = data.T_mat(tr.testInd);
 
 plotregression(trTargets,trOut,'Train',valTargets,valOut,'Validation',testingTargets,testingOut,'Testing');
 
-subplot(2,2,1)
-set(gca,'FontSize',15);
-subplot(2,2,2)
-set(gca,'FontSize',15);
-subplot(2,2,3)
-set(gca,'FontSize',15);
-
-set(gcf,'Color','w');
+% subplot(2,2,1)
+% set(gca,'FontSize',15);
+% subplot(2,2,2)
+% set(gca,'FontSize',15);
+% subplot(2,2,3)
+% set(gca,'FontSize',15);
+% 
+% set(gcf,'Color','w');
 
 % %% visualize the analytical PI control policy and the warm-started policy
 % figure
