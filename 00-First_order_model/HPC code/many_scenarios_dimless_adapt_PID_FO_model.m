@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('dt_0_warm_reg_NN.mat');
+B = load('dt_09_warm_reg_NN.mat');
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -48,8 +48,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('state_scaling_dt_0_reg_NN.mat');  % state scaling
-load('action_scaling_dt_0_reg_NN.mat'); % action scaling
+load('state_scaling_dt_09_reg_NN.mat');  % state scaling
+load('action_scaling_dt_09_reg_NN.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -59,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0; %0.6;%0.9; % setting for phi_0
+param.Dimless_dead_time = 0.9; %0.6;%0.9; % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -133,10 +133,10 @@ Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberInterva
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
-gradient_of_geom = 1e-3;        % gradient of the geometric series used for learning rates 
-arg = 2; % argument raised to a power
+first_entry = 5e-4;             % gradient of the geometric series used for learning rates 
+arg = 1.4;                      % constant ratio
 
-hyperparameterValues = [low_stepSizeBound,gradient_of_geom.*arg.^(linspace(1,nmberOfStepSizeLevels,nmberOfStepSizeLevels))]; % step sizes at which to conduct training
+hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
 
 %% define eligibility trace vectors
 param.actor_lambda = 0;  % actor trace-decay parameter
@@ -191,7 +191,7 @@ param.lag_increase_times = 1:10000:param.Tf;
 param.dead_time_flag = 0;
 
 %% define the number of control problems that must be considered
-numberScenarios = 1; % number of SP sequences to consider
+numberScenarios = 10; % number of SP sequences to consider
 
 %%
 for scenarioCntr = 1:1:numberScenarios
@@ -200,7 +200,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);        % default random number stream on all workers 
+        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                     % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -241,7 +241,7 @@ end
 %%
 % delete(myPool)
 
-filename = '/scratch3/20068530/dt_0_regularised_start_lr_range_ID.mat';
+filename = '/scratch3/20068530/FOPTD_dt_09_regularised_start_batch_3.mat';
 save(filename,"-v7.3");
 
 toc 
