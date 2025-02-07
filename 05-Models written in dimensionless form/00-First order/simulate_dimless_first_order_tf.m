@@ -5,9 +5,10 @@
 clc;clear;close all;
 
 %% define parameters
+param.fraction_dead_time = 0;
 param.Kp = 1;
 param.tau = 10;
-param.dead_time = 0;
+param.dead_time = param.fraction_dead_time*param.tau/(1-param.fraction_dead_time);
 
 param.char_time = param.tau + param.dead_time;
 param.Dimless_dead_time = param.dead_time/(param.tau + param.dead_time);
