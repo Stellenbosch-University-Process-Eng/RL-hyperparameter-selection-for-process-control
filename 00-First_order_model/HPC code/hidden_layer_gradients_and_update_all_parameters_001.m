@@ -7,8 +7,7 @@ function [NN,Adjustments] = hidden_layer_gradients_and_update_all_parameters_001
 
     % loop through the neurons in the hidden layer
     for j_hidden_bw = 1:1:NN.k_hidden
-        % calculate the error obtained by subtracting the measured
-        % output from the hidden layer's output
+        % calculate the error to be propagated from the output layer
         e_hidden_nj(j_hidden_bw) = delta_Lnj*NN.output_layer_parameters(j_hidden_bw+1);
 
         %% add backward computation
@@ -169,8 +168,7 @@ function [NN,Adjustments] = hidden_layer_gradients_and_update_all_parameters_001
 
     % update hidden layer parameters
     for j_hidden_update = 1:1:NN.k_hidden
-        % compute adjustment to previous estimates (negative sign
-        % is a result of gradient descent being applied)
+        % compute adjustment to previous estimates
         dC_X_hidden_nj = ...
             +1*NN.alpha*temporal_diff*delta_hidden_nj_CX(1,j_hidden_update);    % adjustment to CX, 2022-10-25
         dC_Y_hidden_nj = ...
