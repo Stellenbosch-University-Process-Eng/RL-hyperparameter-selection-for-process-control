@@ -1,6 +1,6 @@
 % function used to calculate the parameter updates for the hidden layer
 % and to update all parameters of a section of the ACTOR neural network. (2023-06-12)
-function [NN,Adjustments] = hidden_layer_gradients_and_update_all_parameters_001(NN,State_1,State_2,delta_Lnj,p,temporal_diff,yrnj,isSoftActive)
+function [NN,Adjustments] = update_critic_parameters_three_states(NN,State_1,State_2,State_3,delta_Lnj,p,temporal_diff,yrnj,isSoftActive)
     if isSoftActive == 1
         p.U = 'NNN'; % do not add any additional states to the soft active region (2023-06-28)
     end
