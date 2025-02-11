@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('dt_07_warm_reg_NN.mat');
+B = load('dt_09_warm_reg_NN.mat');
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -48,8 +48,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('state_scaling_dt_07_reg_NN.mat');  % state scaling
-load('action_scaling_dt_07_reg_NN.mat'); % action scaling
+load('state_scaling_dt_09_reg_NN.mat');  % state scaling
+load('action_scaling_dt_09_reg_NN.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -59,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.7; %0.6;%0.9; % setting for phi_0
+param.Dimless_dead_time = 0.9; %0.6;%0.9; % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -200,7 +200,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                      % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                     % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -241,15 +241,15 @@ end
 %%
 % delete(myPool)
 
-all_R_data_test = cell(10,10);
+all_R_data_dt_09_batch_1 = cell(10,10);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        all_R_data_dt_09_batch_1{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
-filename = '/scratch3/20068530/R_data_test.mat';
-save(filename,'all_R_data_test',"-v7.3");
+filename = '/scratch3/20068530/all_R_data_dt_09_batch_1.mat';
+save(filename,'all_R_data_dt_09_batch_1',"-v7.3");
 
 toc 
 
