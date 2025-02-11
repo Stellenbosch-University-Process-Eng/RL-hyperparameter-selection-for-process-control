@@ -661,7 +661,7 @@ function [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,Sta
     [V_S_nxt,~] = evaluateRBFCritic(NN,p,nxtState_1,nxtState_2,nxtState_3);     % evaluate next state-value 
     if ismember(currentTimeStamp,p.explorationStepVec)
         temporal_diff = 0; % do not update parameters 
-        State_2 = softConstrainedExploration(State_1,State_3,actor,p);
+        State_2 = search_for_new_integral_error(State_1,State_3,actor,p);
         p.nxtModelCoordinate_IntErr = State_2; % set starting value for integral error calculation 
     else
         temporal_diff = R - p.avgR + V_S_nxt - V_S_crnt; % calculate the temporal difference in the average reward setting 
@@ -671,7 +671,7 @@ end
 
 % function used to find the new integral error at a step change in the
 % artificial state (2023-06-29)
-function State_2 = softConstrainedExploration(State_1,State_3,actor,p)
+function State_2 = search_for_new_integral_error(State_1,State_3,actor,p)
     yCoordinate = p.minExpl + (p.maxExpl - p.minExpl)*rand(1,1); % search for policy output close to initial steady state 
     scaledErrorCoord = State_1;
     scaledCVDERIVCoord = State_3;
@@ -725,10 +725,10 @@ function [Action,yrnj,z_rnj_outer] = RBF_tanh_evaluateActor(NN,p,State_1,State_2
 end
 
 % backpropagation function for actor
-function [NN,Adjustments] = RBF_tanh_ActorbackProp(NN,State_1,State_2,p,temporal_diff,sampledfemu,tanhPar) 
+function [NN,Adjustments] = RBF_tanh_ActorbackProp(NN,State_1,State_2,p,temporal_diff,sampled_h,tanhPar) 
 
     [yrnj_output_BEFORE_SAMPLING,yrnj,z_rnj_outer] = RBF_tanh_evaluateActor(NN,p,State_1,State_2,tanhPar); 
-    yrnj_output = sampledfemu; 
+    yrnj_output = sampled_h; 
 
     % BACKWARD PASS BEGIN
     % loop though the neurons in the output layer
