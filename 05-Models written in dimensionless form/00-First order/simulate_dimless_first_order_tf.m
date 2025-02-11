@@ -2,10 +2,10 @@
 %% model by solving the corresponding first-order ODE.
 %% Name: Edward Bras
 %% Date: 2024-09-02
-clc;clear;close all;
+clc;clear;
 
 %% define parameters
-param.fraction_dead_time = 0;
+param.fraction_dead_time = 0.9;
 param.Kp = 1;
 param.tau = 10;
 param.dead_time = param.fraction_dead_time*param.tau/(1-param.fraction_dead_time);
