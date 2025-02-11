@@ -3,7 +3,7 @@
 %% Name: Edward Bras
 %% Date: 2023-07-13
 function [yrnj_output,z_rnj_hidden,yrnj,z_rnj_outer,div_Flag] = evaluate_ReLU_tanh_three_inputs_one_output(NN,X,Y,Z)
-    div_Flag = 0;
+    div_Flag = 0; % flag indicating whether divergence is occurring
 
     % FORWARD PASS BEGIN
     % loop through the network layers
@@ -25,6 +25,9 @@ function [yrnj_output,z_rnj_hidden,yrnj,z_rnj_outer,div_Flag] = evaluate_ReLU_ta
         elseif z_rnj_hidden(j_hidden_fw) < 0 
             yrnj(j_hidden_fw) = 0;                         % flat section of ReLU activation
         else
+            %fprintf('\n yrnj not assigned\n');
+            %display(z_rnj_hidden(j_hidden_fw))
+
             div_Flag = 1; % set flag to indicate divergence
             
             % remove the effect of "NaN" artificially

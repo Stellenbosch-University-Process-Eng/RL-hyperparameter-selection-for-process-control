@@ -27,9 +27,6 @@ function [NN,p] = ActorbackProp_Three_States_ReLU_tanh_EL_traces(NN,State_1,Stat
 
     end % end backward pass through output layer 
 
-            % Section below changed on 2023-11-27 to correspond to
-            % actor-critic update rule with sigmoidal hidden layer
-            % activation.
             % loop through the neurons in the hidden layer
             for j_hidden_bw = 1:1:NN.k_hidden
                 %% add backward computation
@@ -41,25 +38,23 @@ function [NN,p] = ActorbackProp_Three_States_ReLU_tanh_EL_traces(NN,State_1,Stat
                 elseif z_rnj_hidden(j_hidden_bw) < 0 % Linear portion of ReLU node inactive
                     dfdz_hidden(j_hidden_bw) = 0;
                 end
-                % calculate the error obtained by subtracting the measured
-                % output from the hidden layer's output
 
                 % added on 2023-11-26
                 node_ONE_contribution(j_hidden_bw) = delta_Lnj_1*NN.output_layer_parameters(j_hidden_bw+1,1); % contribution of first output node
                 e_hidden_nj(j_hidden_bw) = node_ONE_contribution(j_hidden_bw); % calculate error propagated backward from output layer
                 
                 % calculate the partial derivative of the loss with respect
-                % to z_hidden_nj for the hidden network layer (hidden)
+                % to z_hidden_nj for the hidden network layer
                 delta_hidden_nj(j_hidden_bw) = e_hidden_nj(j_hidden_bw)*...
                     dfdz_hidden(j_hidden_bw);
                 
             end % end backward pass through the hidden layer
 
             % added on 2023-11-26
-            delta_Lnj_overall = delta_Lnj_1; % create a vector containing the "deltas" of the two output layer nodes
-            dThetaLnj = zeros(size([1;( yrnj(1:1:NN.k_hidden) )'],1),NN.k_output); % initialize dThetaLnj to have two columns
+            delta_Lnj_overall = delta_Lnj_1; % create a vector containing the "delta" of the output layer node
+            dThetaLnj = zeros(size([1;( yrnj(1:1:NN.k_hidden) )'],1),NN.k_output); % initialize dThetaLnj
             
-            % update all network parameters for each new data point
+            % update all network parameters for the current data point
             % (pattern-by-pattern mode of network training)
             % update output layer parameters
             for j_output_update = 1:1:NN.k_output
@@ -91,8 +86,6 @@ function [NN,p] = ActorbackProp_Three_States_ReLU_tanh_EL_traces(NN,State_1,Stat
 
                 %% update hidden layer parameters
                 % compute adjustment to previous parameter estimates
-                % (negative sign is a result of gradient descent being
-                % applied)
                 dTheta_hidden_nj = ...
                     +1*NN.alpha*temporal_diff*p.trace_actor_hidden(:,j_hidden_update);
                 
