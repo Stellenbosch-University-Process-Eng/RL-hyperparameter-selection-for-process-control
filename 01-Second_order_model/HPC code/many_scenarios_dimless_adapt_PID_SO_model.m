@@ -272,8 +272,14 @@ end
 %%
 % delete(myPool)
 
-filename = '/scratch3/20068530/NN_15_batch_2_SP_step_constraint.mat';
-save(filename,"-v7.3");
+all_R_data_test = cell(10,10);
+for j = 1:1:nmberOfStepSizeLevels % learning rate counter
+    for i = 1:1:numberScenarios % scenario counter
+        all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+    end
+end
+filename = '/scratch3/20068530/R_data_test.mat';
+save(filename,'all_R_data_test',"-v7.3");
 
 toc 
 
