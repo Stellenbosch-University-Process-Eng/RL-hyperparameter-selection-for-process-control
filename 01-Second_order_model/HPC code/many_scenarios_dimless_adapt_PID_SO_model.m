@@ -286,23 +286,22 @@ toc
 %% functions 
 % training function
 function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,lagVector,KpSample,tauSample,xiSample) 
-    actor.NN.alpha = stepSize; % initialize step size level 
-    for epCntr = 1:1:1 % start loop through episodes (outer loop of earlier code maintained, but there are no episodes here)
-        currentTimeStamp = 1; % initialize time stamp
+    actor.NN.alpha = stepSize; % set step size (learning rate) 
+    for epCntr = 1:1:1 % continuous training applied - episode counter kept at one
+        currentTimeStamp = 1; % initialize time instance counter
         %% clear state components and action
         clear State_1
         clear State_2
         clear State_3
         clear x_sol % clear result of bisection on integral error 
         %% select first state components
-        State_1(currentTimeStamp) = 0; % feedback error (SP = a_ss at k = 0)
+        State_1(currentTimeStamp) = 0; % feedback error (SP = CV_ss at k = 0)
         State_2(currentTimeStamp) = 0; % integral error
         State_3(currentTimeStamp) = 0; % derivative of CV
     
-        %% sample SPs and DV(s)
+        %% sample SPs
         % determine SP changes and times of these changes
-        spSample.sampleTimes = round(linspace(1,p.Tf,spSample.nmberTimes)); %randi([1,p.Tf],1,spSample.nmberTimes);
-        % spSample.SP_samples = spSample.setPoint_low + (spSample.setPoint_high - spSample.setPoint_low)*rand(1,spSample.nmberTimes);
+        spSample.sampleTimes = round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
         spSample = step_constrained_SP_sampling(spSample); % sample set points with constrained step size
 
         % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
@@ -337,25 +336,25 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             State_2(currentTimeStamp) = currentStatesScaled(2);
             State_3(currentTimeStamp) = currentStatesScaled(3);
 
-            %% calculate PI controller action (u_PID)
+            %% calculate PID controller action (u_PID)
             u_PID = p.Kc*(true_storedState_1(currentTimeStamp) + (1/p.TI)*true_storedState_2(currentTimeStamp) - p.Td*true_storedState_3(currentTimeStamp)) + p.PID_bias;  
 
             %% Evaluate actor network sections
             % evaluate controller action section
             [action,~,~,~,div_Flag] = evaluate_ReLU_tanh_three_inputs_one_output(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp));
     
-            % scale control inputs back to actual numerical values (2023-11-26)
+            % scale control action back to actual numerical value
             [true_Us,~] = mapminmax('reverse',action,p.PS_actions);
-            u_RL = true_Us(1); % scale control action to true range
+            u_RL = true_Us(1); % scale control action to true numerical value
     
             % evaluate soft action region section
-            [h,~,~] = RBF_tanh_evaluateActor(SIG.NN,p,State_1(currentTimeStamp),State_2(currentTimeStamp),p.tanhPar);  % evaluate sigmoid NN to obtain fraction emulating 
+            [h,~,~] = RBF_tanh_evaluateActor(SIG.NN,p,State_1(currentTimeStamp),State_2(currentTimeStamp),p.tanhPar);  % obtain soft active region output 
             SAMPLE = mvnrnd([h;u_RL],[SIG.NN.stdDev_defined^2 0; 0 actor.NN.stdDev_defined^2],1); % sample actions from multivariate Gaussian policy 
-            sampled_h = SAMPLE(1); % extract sample for SIG portion 
-            sampled_u_RL = SAMPLE(2);   % extract sample for RBFNN portion 
-            u_C = sampled_h*sampled_u_RL + (1-sampled_h)*u_PID; % apply control input as a weighted sum of emulating and PI control
+            sampled_h = SAMPLE(1); % extract sample from soft active region (h applied) 
+            sampled_u_RL = SAMPLE(2);   % extract sample from controller action section (u_RL applied)
+            u_C = sampled_h*sampled_u_RL + (1-sampled_h)*u_PID; % apply control action as a weighted sum of controller action section and analytical PID control
             
-            %% perform scaling for sampling period (i.e., simulated time for transition from T to (T + 1))
+            %% perform scaling for sampling period (i.e., simulated time for transition from k to (k + 1))
             start = currentTimeStamp*p.sampling_period;
             stop = (currentTimeStamp + 1)*p.sampling_period;
     
@@ -432,8 +431,8 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             p.nxtModelCoordinate_CVDeriv = p.nxtModelCoordinate_dYdt; % derivative of CV
 
-            %% scale E(t), integral error, and derivative of CV (RL agent's states)
-            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y;    % feedback error
+            %% obtain E(t), integral error, and derivative of CV (RL agent's states)
+            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y;      % feedback error
             true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr;        % integral error
             true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_CVDeriv;       % derivative of CV
 
@@ -443,16 +442,16 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             nxtState_2(currentTimeStamp) = nxtStatesScaled(2);
             nxtState_3(currentTimeStamp) = nxtStatesScaled(3);
 
-            %% update critic parameters
+            %% calculate reward signal
             R = -1*true_nxtState_1(currentTimeStamp)^2; 
             R = scaleRewards(R,R_bounds); 
             
             %% update critic and actor parameters
-            % update state-value table (2023-02-08)
+            % update state-value function
             [critic.NN,temporal_diff,~,p,State_2(currentTimeStamp)] = RBF_TD_0(critic.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp),nxtState_1(currentTimeStamp),nxtState_2(currentTimeStamp),nxtState_3(currentTimeStamp),p,R,currentTimeStamp,actor); % update the critic network 
-            
+            % update controller action section of policy function
             [actor.NN,p] = ActorbackProp_Three_States_ReLU_tanh_EL_traces(actor.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),State_3(currentTimeStamp),temporal_diff,sampled_u_RL,p);                                                                                      % backpropagation function updated so that action applied is used during the backward pass 
-            
+            % update soft active region section of policy function
             SIG.NN = RBF_tanh_ActorbackProp(SIG.NN,State_1(currentTimeStamp),State_2(currentTimeStamp),p,temporal_diff,sampled_h,p.tanhPar);                                                                                        % backpropagation for sigmoid part of policy 
   
             %% store training data
@@ -464,7 +463,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             
             agentExperience.scaledState_2(stepCntr) = State_2(currentTimeStamp); 
             agentExperience.u_RL(stepCntr) = u_RL;
-            agentExperience.h_sampled(stepCntr) = sampled_h; % store output of sigmoid part of policy 
+            agentExperience.h_sampled(stepCntr) = sampled_h; % store output of soft active region  
             agentExperience.u_C(stepCntr) = u_C; % store control action applied to the RL environment
             agentExperience.SP(stepCntr) = p.SP;
             agentExperience.PID_output(stepCntr) = u_PID;  % save output from PID controller 
@@ -483,19 +482,19 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                 agentExperience.divState = 'Div';
             end
 
-            %% save policy if required based on predefined interval between saved policies 
+            %% save policy if required based on predefined interval between saved policies. (Critic parameters are saved using the same interval).
             for polCntr = 1:1:size(Policies.savingSteps,2) % loop through the episode numbers that should be saved
                 if Policies.savingSteps(polCntr) == stepCntr % check whether the current policy should be saved
                     outPol.NN{1,polCntr} = actor.NN;   % save the selected policy
                     outCrit.NN{1,polCntr} = critic.NN; % save critic network
-                    out_SIG.NN{1,polCntr} = SIG.NN; % save each sigmoid part of the agent's policy
+                    out_SIG.NN{1,polCntr} = SIG.NN; % save each soft active region section of the agent's policy
                 end 
                 
             end 
 
             %% save agentExperience if required based on predefined interval between saved policies (2022-10-27)
             for ExperienceCntr = 1:1:size(Experience.savingSteps,2) % loop through the episode numbers that should be saved
-                if Experience.savingSteps(ExperienceCntr) == stepCntr % check whether the current policy should be saved
+                if Experience.savingSteps(ExperienceCntr) == stepCntr % check whether the current training data should be saved
                     out_agentExperience.avgR(stepCntr) = agentExperience.avgR(stepCntr); % average reward 
                     out_agentExperience.R(stepCntr) = agentExperience.R(stepCntr); 
                     out_agentExperience.State_1(stepCntr) = agentExperience.State_1(stepCntr); 
@@ -525,13 +524,14 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             currentTimeStamp = currentTimeStamp + 1;
     
             %% update state S <- S_nxt
-            State_1(currentTimeStamp) = true_nxtState_1(currentTimeStamp - 1);
+            State_1(currentTimeStamp) = true_nxtState_1(currentTimeStamp - 1); % time stamp updated in previous line of code
             State_2(currentTimeStamp) = true_nxtState_2(currentTimeStamp - 1);
             State_3(currentTimeStamp) = true_nxtState_3(currentTimeStamp - 1);
 
             if ismember(currentTimeStamp,p.reportingVec)
                 fprintf('%d\n',currentTimeStamp) % provide an update on training progress 
             end
+
         end % end loop through steps
 
     end % end loop through episodes
@@ -544,7 +544,7 @@ function reward_scaled = scaleRewards(R,R_bounds)
         ( R_bounds.high - R_bounds.low );
 end
 
-% added bisection function in script (2023-05-10)
+% bisection function used during non-updating transitions
 function x_sol = bisection_on_integral_error(NN,State_1,yCoordinate,State_3,Point_A,Point_B,numLoops,Tolerance) 
 % mybisectionFunc:  Find the x-coordinate corresponding to a specified
 % y-coordinate using the bisection method.
@@ -578,7 +578,7 @@ end
 % backpropagation function for actor
 function [NN,temporal_diff,Adjustments,p,State_2] = RBF_TD_0(NN,State_1,State_2,State_3,nxtState_1,nxtState_2,nxtState_3,p,R,currentTimeStamp,actor) 
 
-    [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,State_2,State_3,nxtState_1,nxtState_2,nxtState_3,R,currentTimeStamp,actor); % calculate the current temporal difference 
+    [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,State_2,State_3,nxtState_1,nxtState_2,nxtState_3,R,currentTimeStamp,actor); % calculate the current temporal difference error
 
     % BACKWARD PASS BEGIN
     % loop though the neurons in the output layer
@@ -602,7 +602,6 @@ function [NN,temporal_diff,Adjustments,p,State_2] = RBF_TD_0(NN,State_1,State_2,
         %% NOTE: Standard deviation squared purposefully not included in denominator
         % calculate the partial derivative of the loss with respect
         % to zLnj for the last network layer (L)
-        % calculate delta_Lnj = dprobdmu*dfdz_outer_mu_z by
         delta_Lnj = 1*dfdz_outer_mu_z; % temporal difference error included at update step (2023-05-24)
 
     end % end backward pass through output layer
@@ -614,8 +613,7 @@ function [NN,temporal_diff,Adjustments,p,State_2] = RBF_TD_0(NN,State_1,State_2,
 
 end % end backpropagation function
 
-% function to obtain an action at the current state
-% State_1 = error, State_2 = integral of error
+% evaluate the approximated value function at the current state
 function [V_S,yrnj] = evaluateRBFCritic(NN,p,State_1,State_2,State_3)  
 
     % FORWARD PASS BEGIN
@@ -633,7 +631,7 @@ function [V_S,yrnj] = evaluateRBFCritic(NN,p,State_1,State_2,State_3)
                 NN.output_layer_parameters(:)'*...
                 [1;( yrnj(1:1:NN.k_hidden) )'];
 
-            % compute the output after passing the result though
+            % compute the output after passing the result through
             % the activation function 
             if NN.activation_type == 1
                 yrnj_output =   NN.linearActM*z_rnj_outer; % linear activation (unbounded outputs);  
@@ -657,7 +655,7 @@ function [V_S,yrnj] = evaluateRBFCritic(NN,p,State_1,State_2,State_3)
 end
 
 function [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,State_2,State_3,nxtState_1,nxtState_2,nxtState_3,R,currentTimeStamp,actor) % updated 
-    [V_S_crnt,yrnj] = evaluateRBFCritic(NN,p,State_1,State_2,State_3);       % evaluate current state-value 
+    [V_S_crnt,yrnj] = evaluateRBFCritic(NN,p,State_1,State_2,State_3);          % evaluate current state-value 
     [V_S_nxt,~] = evaluateRBFCritic(NN,p,nxtState_1,nxtState_2,nxtState_3);     % evaluate next state-value 
     if ismember(currentTimeStamp,p.explorationStepVec)
         temporal_diff = 0; % do not update parameters 
@@ -669,13 +667,12 @@ function [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,Sta
         p = updateAverageReward(p,temporal_diff); % update the approximated average reward
 end
 
-% function used to find the new integral error at a step change in the
-% artificial state (2023-06-29)
+% artificial state (non-updating transition)
 function State_2 = search_for_new_integral_error(State_1,State_3,actor,p)
     yCoordinate = p.minExpl + (p.maxExpl - p.minExpl)*rand(1,1); % search for policy output close to initial steady state 
     scaledErrorCoord = State_1;
     scaledCVDERIVCoord = State_3;
-    x_sol = bisection_on_integral_error(actor.NN,scaledErrorCoord,yCoordinate,scaledCVDERIVCoord,p.Point_A,p.Point_B,p.numLoops,p.Tolerance); % find new initial state 
+    x_sol = bisection_on_integral_error(actor.NN,scaledErrorCoord,yCoordinate,scaledCVDERIVCoord,p.Point_A,p.Point_B,p.numLoops,p.Tolerance); % find new integral error value  
     if x_sol == (p.Point_A + p.Point_B)/2
         State_2 = 0; % if no solution, reset state to [0,0] 
     else
@@ -691,8 +688,8 @@ function p = updateAverageReward(p,temporal_diff)
 end
 
 %% function for the implementation of a soft active region with RBF hidden 
-%% layer activation and tanh outer layer activation
-% function to obtain an action at the current state
+%% layer activation and tanh output layer activation
+% function used to obtain an action at the current state
 % State_1 = error, State_2 = integral of error
 function [Action,yrnj,z_rnj_outer] = RBF_tanh_evaluateActor(NN,p,State_1,State_2,tanhPar)
 
@@ -724,7 +721,7 @@ function [Action,yrnj,z_rnj_outer] = RBF_tanh_evaluateActor(NN,p,State_1,State_2
             
 end
 
-% backpropagation function for actor
+% backpropagation function for soft-active region of actor network
 function [NN,Adjustments] = RBF_tanh_ActorbackProp(NN,State_1,State_2,p,temporal_diff,sampled_h,tanhPar) 
 
     [yrnj_output_BEFORE_SAMPLING,yrnj,z_rnj_outer] = RBF_tanh_evaluateActor(NN,p,State_1,State_2,tanhPar); 
@@ -752,24 +749,23 @@ function [NN,Adjustments] = RBF_tanh_ActorbackProp(NN,State_1,State_2,p,temporal
     [NN,Adjustments] = hidden_layer_gradients_and_update_all_parameters_001(NN,...
         State_1,State_2,delta_Lnj,p,...
         temporal_diff,yrnj,1); % calculate hidden layer gradients and update all parameters of the soft active region section of the agent's policy 
-    NN.output_layer_parameters(1) = 0; 
+    NN.output_layer_parameters(1) = 0; % do not update output layer bias parameter
 
 end % end backpropagation function
 
 % function used to initialize critic parameters 
 function critic = createCriticFromScratch(c_L,c_H)
     % Initialize RBFNN critic 
-    critic.NN.k_output = 1;              % number of neurons in the output layer
-    critic.NN.alpha = 0.5;%1e-5;              % step size for network training
-    critic.NN.L = 2;                     % number of layers (excluding the input layer)
+    critic.NN.k_output = 1;                     % number of neurons in the output layer
+    critic.NN.alpha = 0.5;%1e-5;                % step size for network training
+    critic.NN.L = 2;                            % number of layers (excluding the input layer)
     critic.NN.linearActM = 1;
     critic.NN.activation_type = 1;
     
     critic.NN.dont_adjust_output_bias = 0; % set equal to one if output layer bias must remain constant 
     critic.NN.linearRBF = 0; % set equal to one if only heights of RBFs must be adjusted 
     
-    % regular grid code from "additive_policy_layer_specific_alpha_tabular_critic_006.m" in "11-Additive Policy Layer-Specific Learning Rates and tabular value"
-    cube_root_of_num_hidden = 4; % square root of the number of hidden nodes 
+    cube_root_of_num_hidden = 4; % root of the number of hidden nodes 
     critic.NN.k_hidden = cube_root_of_num_hidden^3; % number of hidden nodes
     critic.NN.hidden_layer_parameters = zeros(3,(cube_root_of_num_hidden)^3); % matrix containing hidden layer parameters 
     error_dim = linspace(c_L,c_H,cube_root_of_num_hidden); % number of error coordinates 
@@ -778,7 +774,7 @@ function critic = createCriticFromScratch(c_L,c_H)
     [ERR,intERR,CVDER] = ndgrid(error_dim,int_error_dim,CV_deriv_dim); % create a grid of basis function locations 
     aa = reshape(ERR,1,( cube_root_of_num_hidden )^3); % change error coordinates to a row vector 
     bb = reshape(intERR,1,( cube_root_of_num_hidden )^3); % change integral error coordinates to a row vector 
-    cc = reshape(CVDER,1,( cube_root_of_num_hidden )^3);
+    cc = reshape(CVDER,1,( cube_root_of_num_hidden )^3);  % change dCV/dt coordinates to a row vector
     critic.NN.hidden_layer_parameters(1,:) = 20*ones(1,cube_root_of_num_hidden^3); 
     critic.NN.hidden_layer_parameters(2,:) = aa; % populate initial centre locations for error 
     critic.NN.hidden_layer_parameters(3,:) = bb; % populate initial centre locations for integral error 
