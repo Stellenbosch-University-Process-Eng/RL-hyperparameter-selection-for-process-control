@@ -601,9 +601,10 @@ function [NN,temporal_diff,Adjustments,p,State_2] = RBF_TD_0(NN,State_1,State_2,
 
     end % end backward pass through output layer
 
-    [NN,Adjustments] = hidden_layer_gradients_and_update_all_parameters_001(NN,...
-        State_1,State_2,delta_Lnj,p,...
-        temporal_diff,yrnj,0); % calculate hidden layer gradients and update all parameters of the soft active region section of the agent's policy 
+    p.U = 'YNN'; % indicate that a third observed state needs to be used during backpropagation
+    [NN,Adjustments] = update_critic_parameters_three_states(NN,...
+        State_1,State_2,State_3,delta_Lnj,p,...
+        temporal_diff,yrnj,0); % calculate hidden layer gradients and update all parameters of the RBFNN
 
 end % end backpropagation function
 
