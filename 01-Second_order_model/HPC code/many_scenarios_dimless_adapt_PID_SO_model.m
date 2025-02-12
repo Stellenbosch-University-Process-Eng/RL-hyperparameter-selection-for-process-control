@@ -154,10 +154,12 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10; %20; % number of step size levels to consider
-low_stepSizeBound = 0;      % lower bound for step sizes
-high_stepSizeBound = 1e-3; %4e-4; %0.222;%4e-4;  % upper bound for step sizes
-hyperparameterValues = linspace(low_stepSizeBound,high_stepSizeBound,nmberOfStepSizeLevels); % step sizes at which to conduct training
+nmberOfStepSizeLevels = 10;     % number of step size levels to consider
+low_stepSizeBound = 0;          % lower bound for step sizes
+first_entry = 5e-4;             % gradient of the geometric series used for learning rates 
+arg = 1.4;                      % constant ratio
+
+hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
 
 %% define eligibility trace vectors
 param.actor_lambda = 0;  % actor trace-decay parameter
