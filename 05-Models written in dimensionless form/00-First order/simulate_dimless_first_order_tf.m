@@ -31,7 +31,7 @@ subplot(2,2,1)
 plot(tspan,model_output(:,1),'k-','LineWidth',2); hold on;
 set(gca,'FontSize',20);
 % xline(step_time,'k--','LineWidth',2);
-xlabel("t'(-)"); ylabel("y(t')"); xlim([0;10]); ylim([0,1.01]);
+xlabel("t'(-)"); ylabel("CV(t')"); xlim([0;10]); ylim([0,1.01]);
 set(gcf,'Color','w');
 
 subplot(2,2,2)
