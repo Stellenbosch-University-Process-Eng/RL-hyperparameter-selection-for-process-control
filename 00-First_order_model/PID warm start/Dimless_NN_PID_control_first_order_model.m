@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% specify path to warm-starting policy
-filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\PID_warm_dt_0.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\PID_warm_first_order_model.mat";
+filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\HPC code\dt_09_warm_reg_NN.mat";
 
 %% load warm-starting policy
 load(filename_warm_policy);
@@ -20,12 +20,14 @@ NN.linearActM = 1;
 % load(filename_warm_net_obj);
 
 %% define model parameters
+% dynamic model's parameters
 param.Kp = 1;
-param.dead_time = 0;
-param.tau = 10;%0.5;
+param.tau = 10; 
 
-param.char_time = param.tau + param.dead_time;
-param.Dimless_dead_time = param.dead_time/(param.tau + param.dead_time);
+param.Dimless_dead_time = 0; %0.6;%0.9; % setting for phi_0
+param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
+param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
+param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
 
 %% initialise states
 % RL agent
@@ -72,8 +74,8 @@ spSample.nmberTimes = 1;
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples
 
 % specify paths for preprocessing- and postprocessing data
-filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\state_scaling_PID_warm_dt_0.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\state_scaling_structure.mat"; % state scaling
-filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
+filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\HPC code\state_scaling_dt_09_reg_NN.mat";
+filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\HPC code\action_scaling_dt_09_reg_NN.mat";
 
 % load preprocessing- and postprocessing data
 load(filename_state_scaling_structure); % load state scaling data
