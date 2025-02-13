@@ -59,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0; %0.6;%0.9; % setting for phi_0
+param.Dimless_dead_time = 0.99; %0.6;%0.9; % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -241,15 +241,15 @@ end
 %%
 % delete(myPool)
 
-single_prob_test_dt_0_warm_start_fitted_to_dt_09 = cell(10,10);
+single_prob_test_dt_099_warm_start_fitted_to_dt_09 = cell(10,10);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        single_prob_test_dt_0_warm_start_fitted_to_dt_09{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        single_prob_test_dt_099_warm_start_fitted_to_dt_09{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
-filename = '/scratch3/20068530/single_prob_test_dt_0_warm_start_fitted_to_dt_09.mat';
-save(filename,'single_prob_test_dt_0_warm_start_fitted_to_dt_09',"-v7.3");
+filename = '/scratch3/20068530/single_prob_test_dt_099_warm_start_fitted_to_dt_09.mat';
+save(filename,'single_prob_test_dt_099_warm_start_fitted_to_dt_09',"-v7.3");
 
 toc 
 
