@@ -59,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.99; %0.6;%0.9; % setting for phi_0
+param.Dimless_dead_time = 0.99;  % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -191,7 +191,7 @@ param.lag_increase_times = 1:10000:param.Tf;
 param.dead_time_flag = 0;
 
 %% define the number of control problems that must be considered
-numberScenarios = 1; % number of SP sequences to consider
+numberScenarios = 10; % number of SP sequences to consider
 
 %%
 for scenarioCntr = 1:1:numberScenarios
@@ -200,7 +200,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                     % default random number stream on all workers 
+        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                                                                                     % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -241,15 +241,15 @@ end
 %%
 % delete(myPool)
 
-single_prob_test_dt_099_warm_start_fitted_to_dt_09 = cell(10,10);
+dt_099_batch_3_warm_start_fitted_to_dt_09 = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        single_prob_test_dt_099_warm_start_fitted_to_dt_09{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        dt_099_batch_3_warm_start_fitted_to_dt_09{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
-filename = '/scratch3/20068530/single_prob_test_dt_099_warm_start_fitted_to_dt_09.mat';
-save(filename,'single_prob_test_dt_099_warm_start_fitted_to_dt_09',"-v7.3");
+filename = '/scratch3/20068530/dt_099_batch_3_warm_start_fitted_to_dt_09.mat';
+save(filename,'dt_099_batch_3_warm_start_fitted_to_dt_09',"-v7.3");
 
 toc 
 
