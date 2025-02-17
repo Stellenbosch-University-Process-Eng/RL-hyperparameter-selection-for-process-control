@@ -8,12 +8,12 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.tau = 10;%0.5;
+param.tau = 10;
 
 %% IMC PID tuning parameters
-param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
+param.tau_c = 1; % desired closed-loop time constant
 
-param.Dimless_dead_time = 0.9; %0.6;%0.9; %param.dead_time/param.char_time;
+param.Dimless_dead_time = 0.9; 
 param.dead_time = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time;
 param.Dimless_time_constant = param.tau/param.char_time;
@@ -104,31 +104,3 @@ valTargets = data.T_mat(tr.valInd);
 testingTargets = data.T_mat(tr.testInd);
 
 plotregression(trTargets,trOut,'Train',valTargets,valOut,'Validation',testingTargets,testingOut,'Testing');
-
-% subplot(2,2,1)
-% set(gca,'FontSize',15);
-% subplot(2,2,2)
-% set(gca,'FontSize',15);
-% subplot(2,2,3)
-% set(gca,'FontSize',15);
-% 
-% set(gcf,'Color','w');
-
-% %% visualize the analytical PI control policy and the warm-started policy
-% figure
-% a = mesh(E,I,PID_eval); hold on;
-% b = mesh(E,I,reshape(net(data.P_mat),sqrt_of_resolution,sqrt_of_resolution));
-% lgnd = legend('analytical','NN');
-% 
-% % formatting
-% a.EdgeColor = 'k';
-% a.FaceColor = 'k';
-% a.FaceAlpha = 0.5;
-% 
-% b.EdgeColor = 'b';
-% b.FaceColor = 'g';
-% b.FaceAlpha = 1;
-% b.LineWidth = 3;
-% 
-% set(gca,'gridAlpha',0.8,'FontSize',15); set(gcf,'Color','w');
-% xlabel("E^' (kmol/m^3)"); ylabel("I^' (kmol x min/m^3)"); zlabel("F_c^' (m^3/min)");
