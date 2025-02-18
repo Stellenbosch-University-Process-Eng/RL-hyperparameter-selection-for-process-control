@@ -1,7 +1,7 @@
 %% Code used to fit a neural network to a PID control policy.
 %% Name: Edward Bras
 %% Date: 2024-08-04
-clc;clearvars -except ans net;close all;
+clc;clearvars -except ans;close all;
 
 rng(1)
 
