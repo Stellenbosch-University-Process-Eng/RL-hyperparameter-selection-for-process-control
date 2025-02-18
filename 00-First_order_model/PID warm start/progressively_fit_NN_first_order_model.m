@@ -13,7 +13,7 @@ param.tau = 10;
 %% IMC PID tuning parameters
 param.tau_c = 1; % desired closed-loop time constant
 
-param.Dimless_dead_time = 0.9; 
+param.Dimless_dead_time = 0; 
 param.dead_time = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time;
 param.Dimless_time_constant = param.tau/param.char_time;
@@ -66,7 +66,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-oldnet = load("dt_09_net.mat");
+oldnet = load("progress_dt_01_net.mat");
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
 net.IW{1} = oldnet.IW{1};
