@@ -66,7 +66,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-oldnet = load("temp_prog_net.mat");
+oldnet = load("dt_09_net.mat");
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
 net.IW{1} = oldnet.IW{1};
