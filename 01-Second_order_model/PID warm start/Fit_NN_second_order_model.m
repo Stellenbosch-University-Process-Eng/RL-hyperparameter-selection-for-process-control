@@ -8,19 +8,20 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.1; %0.3; %0.5; %0.7; %0.9; %0.1;
-param.tau = 10;%50;
-param.Dimless_dead_time = 0.6; 
-
+param.xi = 0.3;
+param.tau = 10;
+param.Dimless_dead_time = 0.4; 
 
 %% IMC PID tuning parameters
 param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-param.dead_time_applied = -1*param.Dimless_dead_time*(param.tau/param.xi)*log( 0.37*sqrt(1-param.xi^2) )/( 1 - param.Dimless_dead_time ); %399.71; %5.68;
+param.dead_time_applied = -1*(param.tau/param.xi)*log( 0.37*sqrt(1-param.xi^2) )/( 1 - param.Dimless_dead_time ); %149.89;
 param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
 param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
-param.Dimless_time_constant = param.tau/param.char_time;
+
+param.g = 1 - ( (param.dead_time_applied+param.tau)/(param.char_time) );
+param.Dimless_time_constant = 1 - param.Dimless_dead_time - param.g;
 
 param.Kc = (1/param.Kp)*( 2*param.xi*param.Dimless_time_constant/(param.tau_c + param.Dimless_dead_time) );
 param.TI = 2*param.xi*param.Dimless_time_constant;
