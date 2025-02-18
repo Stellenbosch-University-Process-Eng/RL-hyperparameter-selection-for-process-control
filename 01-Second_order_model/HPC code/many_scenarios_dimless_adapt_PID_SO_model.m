@@ -21,7 +21,7 @@ param.avgRAlpha = 0.5;                        % learning rate used to update the
 param.avgR = 0;                               % initialize average reward 
 
 %% initialise actor and critic networks
-% specify path to warm-starting policy
+% load warm-started control policy
 B = load("warm_NN_15_many_probs.mat");
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -49,8 +49,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-load("state_scaling_NN_15_many_probs.mat");
-load("action_scaling_NN_15_many_probs.mat");
+load("state_scaling_NN_15_many_probs.mat");  % state scaling
+load("action_scaling_NN_15_many_probs.mat"); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states;
@@ -102,9 +102,9 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05;      % process time associated with transition from T to (T + 1)
-param.nmberOfSteps = 10000;         % number of steps per episode
-param.Tf = round(param.nmberOfSteps/param.sampling_period);
+param.sampling_period = 0.05;       % execution period of the controller
+param.nmberOfSteps = 10000;         % total number of simulated time steps (measured in increments of one)
+param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
@@ -265,7 +265,7 @@ end
 %%
 % delete(myPool)
 
-all_R_data_test = cell(10,10);
+all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
         all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
