@@ -8,12 +8,8 @@ rng(1)
 
 tic 
 
-%% specify path to warm-starting policy
-% filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\PID_warm_second_order_model.mat";
-filename_warm_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\PID_warm_first_order_model.mat";
-
 %% load warm-starting policy
-load(filename_warm_policy);
+load("temp_warm_NN.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -25,7 +21,7 @@ param.Kp = 1;
 param.tau = 10;
 
 param.Dimless_dead_time = 0.4;  
-param.xi = 0.3; 
+param.xi = 0.1; 
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
@@ -86,8 +82,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load(filename_state_scaling_structure); % load state scaling data
-load(filename_control_input_scaling_structure); % load control input scaling data
+load("temp_state_scaling.mat"); % load state scaling data
+load("temp_action_scaling.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP
