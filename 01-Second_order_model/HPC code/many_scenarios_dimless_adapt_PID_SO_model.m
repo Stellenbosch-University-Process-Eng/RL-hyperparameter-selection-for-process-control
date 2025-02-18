@@ -6,7 +6,7 @@ clc;clearvars -except ans;close all;
 rng(1)
 
 %% Specify whether cold connections are relevant
-param.U = 'NNN'; % only include E and I as states
+param.U = 'NNN'; % do not include cold connections
 
 %% set interval between reported step numbers 
 param.reportingVec = 1000:1000:1e6;      
@@ -16,13 +16,12 @@ tic % start measuring wall time
 %% start parallel pool, 2022-10-17
 % myPool = parpool('local'); 
 
-%% average reward and exploration hyperparameters
+%% average reward hyperparameters
 param.avgRAlpha = 0.5;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% initialise actor and critic networks
 % specify path to warm-starting policy
-% filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\PID_warm_second_order_model.mat";
 B = load("warm_NN_15_many_probs.mat");
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -38,24 +37,20 @@ low_centre_scaled = -1;
 high_centre_scaled = 1;
 critic = createCriticFromScratch(low_centre_scaled,high_centre_scaled);       
 
+%% Below parameters are only applicable to tanh activation in the soft active region
 % parameters for tanh output layer activation
 param.tanhPar.a = 1; % absolute value of maximum and minimum of tanh activation function
 param.tanhPar.c = 2; % "steepness" of tanh activation function
 
 %% initialize number of nodes that are warm started
 actor.NN.k_hidden_warm = actor.NN.k_hidden;     % set warm hidden nodes equal to total number of hidden nodes 
-critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to total number of hidden nodes 
-SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes 
-
+critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to total number of hidden nodes  
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes 
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
 load("state_scaling_NN_15_many_probs.mat");
 load("action_scaling_NN_15_many_probs.mat");
-
-% load(filename_state_scaling_structure); % state scaling
-% load(filename_action_scaling_structure); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states;
@@ -69,9 +64,9 @@ timeLimit = 1000;
 %% parameter values and steady state determination
 % dynamic model's parameters
 param.Kp = 1;
-param.tau = 10;%50;
+param.tau = 10;
 
-param.Dimless_dead_time = 0.4;  %param.dead_time_applied/param.char_time;
+param.Dimless_dead_time = 0.4;  
 param.xi = 0.3; 
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
@@ -96,8 +91,8 @@ a_SS = 0; % initial value of controller action
 
 param.SP = param.Y_SS;           % set point
 
-%% initial action offset allowed for exploration purposes 
-param.explorationStepVec = 1:1000:1e6; %1:5000:100000;  % time interval beween two successive exploratory changes in integral error 
+%% target action offset allowed for exploration purposes 
+param.explorationStepVec = 1:1000:1e6; % time interval beween two successive exploratory changes in integral error 
 
 param.minExpl = a_SS - 0.01;     
 param.maxExpl = a_SS + 0.01;    
@@ -114,7 +109,7 @@ fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
 %% PID controller tuning parameters
 % IMC PID tuning parameters
-param.tau_c = 1; %0.7;%10; % desired closed-loop time constant
+param.tau_c = 1; % desired closed-loop time constant
 
 param.Kc = (1/param.Kp)*( 2*param.xi*param.Dimless_time_constant/(param.tau_c + param.Dimless_dead_time) );
 param.TI = 2*param.xi*param.Dimless_time_constant;
@@ -131,23 +126,23 @@ lag_k = round(lag/param.sampling_period);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
 
-%% specify SP and DV sampling
+%% specify SP sampling
 % parameters used for SP selection
-abs_max_SP = 1; %0.1;%1;
+abs_max_SP = 1; 
 spSample.setPoint_low = 0; %-1*abs_max_SP;
 spSample.setPoint_high = abs_max_SP;
 spSample.nmberTimes = 20; 
-spSample.stepLim = 0.1; % step size constraint incorporated on 2024-12-04
+spSample.stepLim = 1; % step size constraint incorporated on 2024-12-04
  
 %% initialize the resolution at which policies must be saved (2022-10-17)
-Policies.savingInterval = 100; % after how many successive episodes should each policy be saved
-Policies.nmberIntervals = param.Tf/Policies.savingInterval; % the number of intervals that should be saved
-Policies.savingSteps = Policies.savingInterval.*(1:1:Policies.nmberIntervals); % vector containing the episodes for which policies must be saved
+Policies.savingInterval = 100; % after how many successive controller executions should each policy be saved
+Policies.nmberIntervals = param.Tf/Policies.savingInterval; % the number of policies that should be saved
+Policies.savingSteps = Policies.savingInterval.*(1:1:Policies.nmberIntervals); % vector containing the instances of controller execution for which policies must be saved
 
 %% initialize the resolution at which agent experience must be saved
-Experience.savingInterval = 1;  % after how many successive episodes should each experience data set be saved
-Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of intervals that should be saved
-Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the episodes for which experience must be saved
+Experience.savingInterval = 1;  % after how many successive controller executions should each experience data set be saved
+Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of agent experience data sets that should be saved
+Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the instances of controller execution for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
 nmberOfStepSizeLevels = 10;     % number of step size levels to consider
@@ -287,7 +282,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
     actor.NN.alpha = stepSize; % set step size (learning rate) 
     for epCntr = 1:1:1 % continuous training applied - episode counter kept at one
         currentTimeStamp = 1; % initialize time instance counter
-        %% clear state components and action
+        %% clear states and action
         clear State_1
         clear State_2
         clear State_3
@@ -345,10 +340,10 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             [true_Us,~] = mapminmax('reverse',action,p.PS_actions);
             u_RL = true_Us(1); % scale control action to true numerical value
     
-            % evaluate soft action region section
+            % evaluate soft active region section
             [h,~,~] = RBF_tanh_evaluateActor(SIG.NN,p,State_1(currentTimeStamp),State_2(currentTimeStamp),p.tanhPar);  % obtain soft active region output 
             SAMPLE = mvnrnd([h;u_RL],[SIG.NN.stdDev_defined^2 0; 0 actor.NN.stdDev_defined^2],1); % sample actions from multivariate Gaussian policy 
-            sampled_h = SAMPLE(1); % extract sample from soft active region (h applied) 
+            sampled_h = SAMPLE(1);      % extract sample from soft active region (h applied) 
             sampled_u_RL = SAMPLE(2);   % extract sample from controller action section (u_RL applied)
             u_C = sampled_h*sampled_u_RL + (1-sampled_h)*u_PID; % apply control action as a weighted sum of controller action section and analytical PID control
             
@@ -462,7 +457,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             agentExperience.scaledState_2(stepCntr) = State_2(currentTimeStamp); 
             agentExperience.u_RL(stepCntr) = u_RL;
             agentExperience.h_sampled(stepCntr) = sampled_h; % store output of soft active region  
-            agentExperience.u_C(stepCntr) = u_C; % store control action applied to the RL environment
+            agentExperience.u_C_lagged(stepCntr) = true_action_lagged; % store control action applied to the RL environment
             agentExperience.SP(stepCntr) = p.SP;
             agentExperience.PID_output(stepCntr) = u_PID;  % save output from PID controller 
 
@@ -502,7 +497,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                     out_agentExperience.scaledState_2(stepCntr) = agentExperience.scaledState_2(stepCntr); % changed 
                     out_agentExperience.u_RL(stepCntr) = agentExperience.u_RL(stepCntr); 
                     out_agentExperience.h_sampled(stepCntr) = agentExperience.h_sampled(stepCntr); 
-                    out_agentExperience.u_C(stepCntr) = agentExperience.u_C(stepCntr);
+                    out_agentExperience.u_C_lagged(stepCntr) = agentExperience.u_C_lagged(stepCntr);
                     out_agentExperience.SP(stepCntr) = agentExperience.SP(stepCntr); 
                     out_agentExperience.PID_output(stepCntr) = agentExperience.PID_output(stepCntr); 
 
@@ -665,6 +660,7 @@ function [temporal_diff,yrnj,p,State_2] = calculateTemporalDiff(NN,p,State_1,Sta
         p = updateAverageReward(p,temporal_diff); % update the approximated average reward
 end
 
+% function used to find the new integral error at a step change in the
 % artificial state (non-updating transition)
 function State_2 = search_for_new_integral_error(State_1,State_3,actor,p)
     yCoordinate = p.minExpl + (p.maxExpl - p.minExpl)*rand(1,1); % search for policy output close to initial steady state 
