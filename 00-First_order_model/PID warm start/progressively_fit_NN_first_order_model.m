@@ -1,7 +1,7 @@
 %% Code used to fit a neural network to a PID control policy.
 %% Name: Edward Bras
 %% Date: 2024-08-04
-clc;clearvars -except ans;close all;
+clc;clearvars -except ans net;close all;
 
 rng(1)
 
@@ -54,9 +54,6 @@ net.layers{2}.transferFcn = 'tansig'; % set output layer activation
 
 net.inputs{1}.processFcns = {'removeconstantrows','mapminmax'}; % specify processing functions for input one
 
-net.layers{1}.initFcn = 'initnw'; % specify weight initialization algorithm
-net.layers{2}.initFcn = 'initnw'; % specify weight initialization algorithm
-
 %% specify initialization method, performance function, and training algorithm
 net.initFcn = 'initlay'; % used specified layer-to-layer initialization
 net.performFcn = 'mse';
@@ -69,6 +66,13 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
+oldnet = load("temp_prog_net.mat");
+oldnet = oldnet.net;
+net.b{1} = oldnet.b{1};
+net.IW{1} = oldnet.IW{1};
+net.b{2} = oldnet.b{2};
+net.LW{2} = oldnet.LW{2};
+
 net.trainParam.epochs = 3000;%1500;%5000;
 % net.trainParam.goal = 0.02; 
 % net.trainParam.max_fail = 1e6;
