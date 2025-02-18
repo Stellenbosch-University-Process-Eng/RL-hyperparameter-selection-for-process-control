@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('dt_09_warm_reg_NN.mat');
+B = load('progress_dt_08_NN_warm.mat');
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -48,8 +48,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('state_scaling_dt_09_reg_NN.mat');  % state scaling
-load('action_scaling_dt_09_reg_NN.mat'); % action scaling
+load('progress_state_scaling_dt_08.mat');  % state scaling
+load('progress_action_scaling_dt_08.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -59,7 +59,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.99;  % setting for phi_0
+param.Dimless_dead_time = 0.8;  % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -191,7 +191,7 @@ param.lag_increase_times = 1:10000:param.Tf;
 param.dead_time_flag = 0;
 
 %% define the number of control problems that must be considered
-numberScenarios = 10; % number of SP sequences to consider
+numberScenarios = 1; % number of SP sequences to consider
 
 %%
 for scenarioCntr = 1:1:numberScenarios
@@ -200,7 +200,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                                                                                     % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                                      % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -241,15 +241,15 @@ end
 %%
 % delete(myPool)
 
-dt_099_batch_3_warm_start_fitted_to_dt_09 = cell(numberScenarios,nmberOfStepSizeLevels);
+progress_dt_08_single_prob = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        dt_099_batch_3_warm_start_fitted_to_dt_09{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progress_dt_08_single_prob{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
-filename = '/scratch3/20068530/dt_099_batch_3_warm_start_fitted_to_dt_09.mat';
-save(filename,'dt_099_batch_3_warm_start_fitted_to_dt_09',"-v7.3");
+filename = '/scratch3/20068530/progress_dt_08_single_prob.mat';
+save(filename,'progress_dt_08_single_prob',"-v7.3");
 
 toc 
 
