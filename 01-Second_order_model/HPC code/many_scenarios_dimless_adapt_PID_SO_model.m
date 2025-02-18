@@ -24,18 +24,14 @@ param.avgR = 0;                               % initialize average reward
 % specify path to warm-starting policy
 % filename_warm_started_policy = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\PID_warm_second_order_model.mat";
 B = load("warm_NN_15_many_probs.mat");
-actor.NN = B.NN; 
-actor.NN.linearActM = 1;                % gradient of linear output activation function 
-actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions 
-actor.NN.activation_type = 1;           % activation type of output layer set as linear 
+actor.NN = B.NN;  
+actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
 % Load soft active region section of actor network
 load("soft_active_region_initial.mat");
 
 SIG.NN.alpha = 0.9;                     % learning rate for sigmoid section of the policy 
-SIG.NN.stdDev_defined = 0.005;          % standard deviation added to outputs of the sigmoid network 
-SIG.NN.linearActM = 1;                  % gradient of linear output activation function 
-SIG.NN.activation_type = 1;             % activation type of output layer set as linear 
+SIG.NN.stdDev_defined = 0.005;          % standard deviation added to outputs of the sigmoid network   
 
 % initialize critic parameters 
 low_centre_scaled = -1;
