@@ -67,8 +67,8 @@ lagVector(:,1) = a_SS;
 
 % Sample SP values (Ca')
 abs_max_SP = 1;
-spSample.low = 1;%-1*abs_max_SP;
-spSample.high = 1;%abs_max_SP;
+spSample.low = abs_max_SP;
+spSample.high = abs_max_SP;
 spSample.nmberTimes = 1;
 
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples

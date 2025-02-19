@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("temp_warm_NN.mat");
+load("progr_NN_warm_dt_09_phi_09.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -20,8 +20,8 @@ NN.linearActM = 1;
 param.Kp = 1;
 param.tau = 10;
 
-param.Dimless_dead_time = 0.4;  
-param.xi = 0.1; 
+param.Dimless_dead_time = 0.9;  
+param.xi = 0.9; 
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
@@ -59,20 +59,20 @@ SP_trajectory = param.SP;       % initialize SP trajectory
 % number of entries in tspan vector
 nmberTspanEntries = 100;
 
-numerator_upper_time = 100; %5000;
-Ts = 0.05; %1; % sampling period
+numerator_upper_time = 100; 
+Ts = 0.05; % sampling period
 Tf = round(numerator_upper_time/Ts);
 
 % create FIFO queue for dead time
-lag = param.Dimless_dead_time + (Ts/2); % 1.5; 
+lag = param.Dimless_dead_time + (Ts/2);  
 lag_k = round(lag/Ts);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
 
-% Sample SP values (Ca')
-abs_max_SP = 1;%0.1;
-spSample.low = 1;%-1*abs_max_SP;
-spSample.high = 1;%abs_max_SP;
+% Sample SP values
+abs_max_SP = 1;
+spSample.low = abs_max_SP;
+spSample.high = abs_max_SP;
 spSample.nmberTimes = 1;
 
 spSample = sampleSPTimes_and_Values(spSample,Tf); % generate SP samples
@@ -82,8 +82,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("temp_state_scaling.mat"); % load state scaling data
-load("temp_action_scaling.mat"); % load control input scaling data
+load("progr_state_scaling_dt_09_phi_09.mat"); % load state scaling data
+load("progr_action_scaling_dt_09_phi_09.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP
