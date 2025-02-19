@@ -74,7 +74,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-net.trainParam.epochs = 1500;%5000;
+net.trainParam.epochs = 3000;
 % net.trainParam.goal = 0.02; 
 % net.trainParam.max_fail = 1e6;
 [net,tr] = train(net,data.P_mat,data.T_mat);
