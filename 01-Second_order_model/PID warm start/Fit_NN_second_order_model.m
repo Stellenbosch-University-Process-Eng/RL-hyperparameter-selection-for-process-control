@@ -10,7 +10,7 @@ rng(1)
 param.Kp = 1;
 param.xi = 0.9;
 param.tau = 10;
-param.Dimless_dead_time = 0.4; 
+param.Dimless_dead_time = 0.9; 
 
 %% IMC PID tuning parameters
 param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
