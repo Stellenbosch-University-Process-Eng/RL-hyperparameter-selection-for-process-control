@@ -62,7 +62,7 @@ net.inputs{1}.processFcns = {'removeconstantrows','mapminmax'}; % specify proces
 %% specify initialization method, performance function, and training algorithm
 net.initFcn = 'initlay'; % used specified layer-to-layer initialization
 net.performFcn = 'mse';
-net.trainFcn = 'trainlm'; 
+net.trainFcn = 'trainbr'; 
 
 net = configure(net,data.P_mat,data.T_mat); % configure network specifications for the data set
 
