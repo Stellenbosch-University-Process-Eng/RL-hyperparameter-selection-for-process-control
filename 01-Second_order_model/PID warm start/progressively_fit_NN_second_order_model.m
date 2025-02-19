@@ -59,9 +59,6 @@ net.layers{2}.transferFcn = 'tansig'; % set output layer activation
 
 net.inputs{1}.processFcns = {'removeconstantrows','mapminmax'}; % specify processing functions for input one
 
-net.layers{1}.initFcn = 'initnw'; % specify weight initialization algorithm
-net.layers{2}.initFcn = 'initnw'; % specify weight initialization algorithm
-
 %% specify initialization method, performance function, and training algorithm
 net.initFcn = 'initlay'; % used specified layer-to-layer initialization
 net.performFcn = 'mse';
@@ -74,7 +71,15 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-net.trainParam.epochs = 1500;
+
+oldnet = load("progr_net_dt_09_phi_09.mat");
+oldnet = oldnet.net;
+net.b{1} = oldnet.b{1};
+net.IW{1} = oldnet.IW{1};
+net.b{2} = oldnet.b{2};
+net.LW{2} = oldnet.LW{2};
+
+net.trainParam.epochs = 3000;
 [net,tr] = train(net,data.P_mat,data.T_mat);
 
 %% simulate the trained NN
@@ -89,7 +94,6 @@ NN.hidden_layer_parameters = [NN.hidden_layer_parameters;A];
 NN.output_layer_parameters(1,:) = net.b{2};
 B = net.LW{2}';
 NN.output_layer_parameters = [NN.output_layer_parameters;B];
-% NN.output_layer_parameters(2:(numHidden+1),1) = net.LW{2}';
 
 NN.L = 2; % number of layers after the input layer
 NN.k_hidden = numHidden;
