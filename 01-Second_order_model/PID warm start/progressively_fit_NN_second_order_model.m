@@ -8,7 +8,7 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.7;
+param.xi = 0.9;
 param.tau = 10;
 param.Dimless_dead_time = 0.9; 
 
@@ -72,7 +72,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-oldnet = load("progr_net_xi_09_phi_01.mat");
+oldnet = load("progr_net_xi_09_phi_09.mat");
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
 net.IW{1} = oldnet.IW{1};
@@ -99,24 +99,3 @@ NN.L = 2; % number of layers after the input layer
 NN.k_hidden = numHidden;
 NN.a = 1; % set the shape parameter of the sigmoid function equal to one (corresponds with its use in the built-in function)
 NN.k_output = 1; % number of output nodes
-
-%% plot linear regressions for training, validation, and testing data
-figure
-Outputs = net(data.P_mat);
-trOut = Outputs(tr.trainInd);
-valOut = Outputs(tr.valInd);
-testingOut = Outputs(tr.testInd);
-trTargets = data.T_mat(tr.trainInd);
-valTargets = data.T_mat(tr.valInd);
-testingTargets = data.T_mat(tr.testInd);
-
-plotregression(trTargets,trOut,'Train',valTargets,valOut,'Validation',testingTargets,testingOut,'Testing');
-
-subplot(2,2,1)
-set(gca,'FontSize',15);
-subplot(2,2,2)
-set(gca,'FontSize',15);
-subplot(2,2,3)
-set(gca,'FontSize',15);
-
-set(gcf,'Color','w');
