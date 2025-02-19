@@ -74,9 +74,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
-net.trainParam.epochs = 1500;%5000;
-% net.trainParam.goal = 0.02; 
-% net.trainParam.max_fail = 1e6;
+net.trainParam.epochs = 1500;
 [net,tr] = train(net,data.P_mat,data.T_mat);
 
 %% simulate the trained NN
@@ -118,22 +116,3 @@ subplot(2,2,3)
 set(gca,'FontSize',15);
 
 set(gcf,'Color','w');
-
-% %% visualize the analytical PI control policy and the warm-started policy
-% figure
-% a = mesh(E,I,PID_eval); hold on;
-% b = mesh(E,I,reshape(net(data.P_mat),sqrt_of_resolution,sqrt_of_resolution));
-% lgnd = legend('analytical','NN');
-% 
-% % formatting
-% a.EdgeColor = 'k';
-% a.FaceColor = 'k';
-% a.FaceAlpha = 0.5;
-% 
-% b.EdgeColor = 'b';
-% b.FaceColor = 'g';
-% b.FaceAlpha = 1;
-% b.LineWidth = 3;
-% 
-% set(gca,'gridAlpha',0.8,'FontSize',15); set(gcf,'Color','w');
-% xlabel("E^' (kmol/m^3)"); ylabel("I^' (kmol x min/m^3)"); zlabel("F_c^' (m^3/min)");
