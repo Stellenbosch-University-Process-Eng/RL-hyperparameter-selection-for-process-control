@@ -10,7 +10,7 @@ rng(1)
 param.Kp = 1;
 param.xi = 0.9;
 param.tau = 10;
-param.Dimless_dead_time = 0.9; 
+param.Dimless_dead_time = 0; 
 
 %% IMC PID tuning parameters
 param.tau_c = 1;%0.7;%10; % desired closed-loop time constant
@@ -72,7 +72,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-oldnet = load("progr_net_xi_09_phi_09.mat");
+oldnet = load("progr_net_xi_09_phi_01.mat");
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
 net.IW{1} = oldnet.IW{1};
