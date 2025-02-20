@@ -22,7 +22,8 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load("warm_NN_15_many_probs.mat");
+warm_start_string = "warm_NN_15_many_probs.mat";
+B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -49,8 +50,11 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-load("state_scaling_NN_15_many_probs.mat");  % state scaling
-load("action_scaling_NN_15_many_probs.mat"); % action scaling
+state_scaling_string = "state_scaling_NN_15_many_probs.mat";
+action_scaling_string = "action_scaling_NN_15_many_probs.mat";
+
+load(state_scaling_string);  % state scaling
+load(action_scaling_string); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states;
@@ -267,14 +271,25 @@ end
 %%
 % delete(myPool)
 
-all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+sim_data.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        sim_data.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
-filename = '/scratch3/20068530/R_data_test.mat';
-save(filename,'all_R_data_test',"-v7.3");
+
+% add parameter logging to output data
+sim_data.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+sim_data.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+
+sim_data.logging.warm_start_string = warm_start_string;
+sim_data.logging.state_scaling_string = state_scaling_string;
+sim_data.logging.action_scaling_string = action_scaling_string;
+
+% save data
+filename = '/scratch3/20068530/sim_data.mat';
+save(filename,'sim_data',"-v7.3");
 
 toc 
 
