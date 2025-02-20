@@ -8,7 +8,7 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.7;
+param.xi = 0.1;
 param.tau = 10;
 param.Dimless_dead_time = 0.9; 
 
@@ -97,3 +97,7 @@ NN.L = 2; % number of layers after the input layer
 NN.k_hidden = numHidden;
 NN.a = 1; % set the shape parameter of the sigmoid function equal to one (corresponds with its use in the built-in function)
 NN.k_output = 1; % number of output nodes
+
+%% parameter logging
+NN.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+NN.logging.xi_entered = sprintf('xi = %.1f', param.xi);

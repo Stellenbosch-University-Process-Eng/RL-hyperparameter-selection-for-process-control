@@ -8,7 +8,7 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.7;
+param.xi = 0.1;
 param.tau = 10;
 param.Dimless_dead_time = 0; 
 
@@ -72,7 +72,8 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-oldnet = load("progr_net_xi_07_phi_01.mat");
+NN.logging.theta_warm_initial = "progr_net_xi_01_phi_01.mat";
+oldnet = load(NN.logging.theta_warm_initial);
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
 net.IW{1} = oldnet.IW{1};
@@ -99,3 +100,7 @@ NN.L = 2; % number of layers after the input layer
 NN.k_hidden = numHidden;
 NN.a = 1; % set the shape parameter of the sigmoid function equal to one (corresponds with its use in the built-in function)
 NN.k_output = 1; % number of output nodes
+
+%% parameter logging
+NN.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+NN.logging.xi_entered = sprintf('xi = %.1f', param.xi);
