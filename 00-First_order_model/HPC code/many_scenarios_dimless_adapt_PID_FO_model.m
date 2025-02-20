@@ -200,7 +200,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                                                                                                                % default random number stream on all workers 
+        rng(scenarioCntr+1); % rng(scenarioCntr); % rng(scenarioCntr+2);                                                                                                                                  % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -241,15 +241,15 @@ end
 %%
 % delete(myPool)
 
-progress_dt_08_batch_3 = cell(numberScenarios,nmberOfStepSizeLevels);
+progress_dt_08_batch_2 = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progress_dt_08_batch_3{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progress_dt_08_batch_2{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
-filename = '/scratch3/20068530/progress_dt_08_batch_3.mat';
-save(filename,'progress_dt_08_batch_3',"-v7.3");
+filename = '/scratch3/20068530/progress_dt_08_batch_2.mat';
+save(filename,'progress_dt_08_batch_2',"-v7.3");
 
 toc 
 
