@@ -271,25 +271,25 @@ end
 %%
 % delete(myPool)
 
-progr_action_scaling_xi_09_phi_09.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progr_xi_09_phi_09.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progr_action_scaling_xi_09_phi_09.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progr_xi_09_phi_09.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progr_action_scaling_xi_09_phi_09.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-progr_action_scaling_xi_09_phi_09.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+progr_xi_09_phi_09.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+progr_xi_09_phi_09.logging.xi_entered = sprintf('xi = %.1f', param.xi);
 
-progr_action_scaling_xi_09_phi_09.logging.warm_start_string = warm_start_string;
-progr_action_scaling_xi_09_phi_09.logging.state_scaling_string = state_scaling_string;
-progr_action_scaling_xi_09_phi_09.logging.action_scaling_string = action_scaling_string;
+progr_xi_09_phi_09.logging.warm_start_string = warm_start_string;
+progr_xi_09_phi_09.logging.state_scaling_string = state_scaling_string;
+progr_xi_09_phi_09.logging.action_scaling_string = action_scaling_string;
 
 % save data
-filename = '/scratch3/20068530/progr_action_scaling_xi_09_phi_09.mat';
-save(filename,'progr_action_scaling_xi_09_phi_09',"-v7.3");
+filename = '/scratch3/20068530/progr_xi_09_phi_09.mat';
+save(filename,'progr_xi_09_phi_09',"-v7.3");
 
 toc 
 
