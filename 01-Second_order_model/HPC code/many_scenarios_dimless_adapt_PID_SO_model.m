@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "progr_NN_warm_xi_01_phi_0.mat";
+warm_start_string = "progr_NN_warm_xi_09_phi_09.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "progr_state_scaling_xi_01_phi_0.mat";
-action_scaling_string = "progr_action_scaling_xi_01_phi_0.mat";
+state_scaling_string = "progr_state_scaling_xi_09_phi_09.mat";
+action_scaling_string = "progr_action_scaling_xi_09_phi_09.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -70,8 +70,8 @@ timeLimit = 1000;
 param.Kp = 1;
 param.tau = 10;
 
-param.Dimless_dead_time = 0;  
-param.xi = 0.1; 
+param.Dimless_dead_time = 0.9;  
+param.xi = 0.9; 
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
@@ -271,25 +271,25 @@ end
 %%
 % delete(myPool)
 
-progr_action_scaling_xi_01_phi_0.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progr_action_scaling_xi_09_phi_09.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progr_action_scaling_xi_01_phi_0.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progr_action_scaling_xi_09_phi_09.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progr_action_scaling_xi_01_phi_0.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-progr_action_scaling_xi_01_phi_0.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+progr_action_scaling_xi_09_phi_09.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+progr_action_scaling_xi_09_phi_09.logging.xi_entered = sprintf('xi = %.1f', param.xi);
 
-progr_action_scaling_xi_01_phi_0.logging.warm_start_string = warm_start_string;
-progr_action_scaling_xi_01_phi_0.logging.state_scaling_string = state_scaling_string;
-progr_action_scaling_xi_01_phi_0.logging.action_scaling_string = action_scaling_string;
+progr_action_scaling_xi_09_phi_09.logging.warm_start_string = warm_start_string;
+progr_action_scaling_xi_09_phi_09.logging.state_scaling_string = state_scaling_string;
+progr_action_scaling_xi_09_phi_09.logging.action_scaling_string = action_scaling_string;
 
 % save data
-filename = '/scratch3/20068530/progr_action_scaling_xi_01_phi_0.mat';
-save(filename,'progr_action_scaling_xi_01_phi_0',"-v7.3");
+filename = '/scratch3/20068530/progr_action_scaling_xi_09_phi_09.mat';
+save(filename,'progr_action_scaling_xi_09_phi_09',"-v7.3");
 
 toc 
 
