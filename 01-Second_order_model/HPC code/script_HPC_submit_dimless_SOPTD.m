@@ -2,7 +2,7 @@
 %% Date: 2024-10-16
 
 c = parcluster(); % initialize cluster using the default profile
-c.AdditionalProperties.Host = 'comp041'; 
+c.AdditionalProperties.Host = 'comp044'; 
 ncpu = 14;%16; % number of cpu cores
 
 % submit job to the SU cluster
@@ -14,6 +14,4 @@ PID_adapt_dimless_SOPTD = batch(c,'many_scenarios_dimless_adapt_PID_SO_model','P
     'evaluateRBFhiddenlayer_001','evaluateRBFhiddenlayer_three_states',...
     'hidden_layer_gradients_and_update_all_parameters_001',...
     'update_EL_trace_vector',...
-    'warm_NN_1_many_probs.mat',...
-    'action_scaling_NN_1_many_probs.mat','soft_active_region_initial.mat',...
-    'state_scaling_NN_1_many_probs.mat'});
+    'soft_active_region_initial.mat'});

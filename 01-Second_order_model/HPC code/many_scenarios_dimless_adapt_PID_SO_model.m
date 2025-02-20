@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "warm_NN_15_many_probs.mat";
+warm_start_string = "progr_NN_warm_xi_01_phi_0.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "state_scaling_NN_15_many_probs.mat";
-action_scaling_string = "action_scaling_NN_15_many_probs.mat";
+state_scaling_string = "progr_state_scaling_xi_01_phi_0.mat";
+action_scaling_string = "progr_action_scaling_xi_01_phi_0.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -70,8 +70,8 @@ timeLimit = 1000;
 param.Kp = 1;
 param.tau = 10;
 
-param.Dimless_dead_time = 0.4;  
-param.xi = 0.3; 
+param.Dimless_dead_time = 0;  
+param.xi = 0.1; 
 
 param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
@@ -222,7 +222,7 @@ param.xi_Flag = 0;
 param.xi_linear_Flag = 0;
 param.xi_random_Flag = 0;
 
-numberScenarios = 10; % number of scenarios to consider
+numberScenarios = 1; % number of scenarios to consider
 
 for scenarioCntr = 1:1:numberScenarios
 
@@ -230,7 +230,7 @@ for scenarioCntr = 1:1:numberScenarios
     
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+1); % rng(scenarioCntr); % rng(scenarioCntr+2);                                                                                                            %rng(1); % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+1);  % rng(scenarioCntr+2);                                                                                                            %rng(1); % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -271,25 +271,25 @@ end
 %%
 % delete(myPool)
 
-sim_data.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progr_action_scaling_xi_01_phi_0.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        sim_data.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progr_action_scaling_xi_01_phi_0.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-sim_data.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-sim_data.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+progr_action_scaling_xi_01_phi_0.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+progr_action_scaling_xi_01_phi_0.logging.xi_entered = sprintf('xi = %.1f', param.xi);
 
-sim_data.logging.warm_start_string = warm_start_string;
-sim_data.logging.state_scaling_string = state_scaling_string;
-sim_data.logging.action_scaling_string = action_scaling_string;
+progr_action_scaling_xi_01_phi_0.logging.warm_start_string = warm_start_string;
+progr_action_scaling_xi_01_phi_0.logging.state_scaling_string = state_scaling_string;
+progr_action_scaling_xi_01_phi_0.logging.action_scaling_string = action_scaling_string;
 
 % save data
-filename = '/scratch3/20068530/sim_data.mat';
-save(filename,'sim_data',"-v7.3");
+filename = '/scratch3/20068530/progr_action_scaling_xi_01_phi_0.mat';
+save(filename,'progr_action_scaling_xi_01_phi_0',"-v7.3");
 
 toc 
 
