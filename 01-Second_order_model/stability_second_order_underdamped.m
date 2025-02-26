@@ -48,3 +48,4 @@ end
 figure
 surf(XI,PHI,GM_mat);
 xlabel('\xi (-)'); ylabel('\phi_0 (-)'); zlabel('GM (dB)');
+set(gcf,'Color','w'); set(gca,'FontSize',25); axis tight;
