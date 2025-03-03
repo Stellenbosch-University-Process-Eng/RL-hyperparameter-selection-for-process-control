@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("progr_NN_warm_dt_09_phi_09.mat");
+load("NN_dt_0_xi_09.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -18,19 +18,16 @@ NN.linearActM = 1;
 
 %% define model parameters
 param.Kp = 1;
-param.tau = 10;
-
-param.Dimless_dead_time = 0.9;  
 param.xi = 0.9; 
+param.Dimless_dead_time = 0;  
 
-param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
+%% calculate phi_1
+param.t_63 = 1; % characteristic time
 
-param.dead_time_applied = -1*(param.tau/param.xi)*log( 0.37*sqrt(1-param.xi^2) )/( 1 - param.Dimless_dead_time ); %149.89;
-param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
-param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
 
-param.g = 1 - ( (param.dead_time_applied+param.tau)/(param.char_time) );
-param.Dimless_time_constant = 1 - param.Dimless_dead_time - param.g;
+param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
+
+param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
 
 %% initialise states
 % RL agent
@@ -82,8 +79,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("progr_state_scaling_dt_09_phi_09.mat"); % load state scaling data
-load("progr_action_scaling_dt_09_phi_09.mat"); % load control input scaling data
+load("state_scaling_dt_0_xi_09.mat"); % load state scaling data
+load("action_scaling_dt_0_xi_09.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP

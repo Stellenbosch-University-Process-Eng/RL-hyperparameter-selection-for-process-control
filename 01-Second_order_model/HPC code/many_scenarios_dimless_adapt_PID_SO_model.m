@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "progr_NN_warm_xi_03_phi_09.mat";
+warm_start_string = "NN_dt_0_xi_09.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "progr_state_scaling_xi_03_phi_09.mat";
-action_scaling_string = "progr_action_scaling_xi_03_phi_09.mat";
+state_scaling_string = "state_scaling_dt_0_xi_09.mat";
+action_scaling_string = "action_scaling_dt_0_xi_09.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -68,19 +68,16 @@ timeLimit = 1000;
 %% parameter values and steady state determination
 % dynamic model's parameters
 param.Kp = 1;
-param.tau = 10;
+param.xi = 0.9;
+param.Dimless_dead_time = 0;  
 
-param.Dimless_dead_time = 0.9;  
-param.xi = 0.3; 
+%% calculate phi_1
+param.t_63 = 1; % characteristic time
 
-param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-param.dead_time_applied = -1*(param.tau/param.xi)*log( 0.37*sqrt(1-param.xi^2) )/( 1 - param.Dimless_dead_time ); %149.89;
-param.t_63_without_dead_time = param.t63_func(param.tau,param.xi);
-param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
+param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-param.g = 1 - ( (param.dead_time_applied+param.tau)/(param.char_time) );
-param.Dimless_time_constant = 1 - param.Dimless_dead_time - param.g;
+param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
 
 %% initialise states
 % RL agent
@@ -117,9 +114,9 @@ fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 % IMC PID tuning parameters
 param.tau_c = 1; % desired closed-loop time constant
 
-param.Kc = (1/param.Kp)*( 2*param.xi*param.Dimless_time_constant/(param.tau_c + param.Dimless_dead_time) );
-param.TI = 2*param.xi*param.Dimless_time_constant;
-param.Td = ( param.Dimless_time_constant^2 )/2*param.xi*param.Dimless_time_constant;
+param.Kc = (1/param.Kp)*( 2*param.xi*param.phi_1/(param.tau_c + param.Dimless_dead_time) );
+param.TI = 2*param.xi*param.phi_1;
+param.Td = ( param.phi_1^2 )/2*param.xi*param.phi_1;
 param.PID_bias = 0;
 
 %% bounds for reward scaling
@@ -188,8 +185,8 @@ param.Kp_linear_Flag = 0;
 param.Kp_random_Flag = 1;
 
 % schedule for time constant adjustment
-param.tau_low = param.tau;
-param.tau_high = 10*param.tau;
+param.tau_low = 1;
+param.tau_high = 10;
 param.m_tau = ( param.tau_high - param.tau_low )/( param.ke - param.kb );
 param.c_tau = param.tau_low - param.m_tau*param.kb;
 
@@ -197,8 +194,8 @@ param.tau_sched = @(k) param.m_tau*k + param.c_tau;
 
 % parameters used for random tau selection
 abs_max_tau_dev = 10;
-tauSample.tau_low = param.tau;% - 1*abs_max_tau_dev;
-tauSample.tau_high = param.tau + abs_max_tau_dev;
+tauSample.tau_low = 1;% - 1*abs_max_tau_dev;
+tauSample.tau_high = 1 + abs_max_tau_dev;
 tauSample.nmberTimes = 10;
 
 param.tau_Flag = 0;
@@ -481,7 +478,6 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             agentExperience.Y(stepCntr) = p.nxtModelCoordinate_Y;
 
             agentExperience.Kp(stepCntr) = p.Kp;
-            agentExperience.tau(stepCntr) = p.tau;
             agentExperience.xi(stepCntr) = p.xi;
 
             % indicate whether the algorithm has diverged at a given actor
@@ -521,7 +517,6 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                     out_agentExperience.Y(stepCntr) = agentExperience.Y(stepCntr);
 
                     out_agentExperience.Kp(stepCntr) = agentExperience.Kp(stepCntr);
-                    out_agentExperience.tau(stepCntr) = agentExperience.tau(stepCntr);
                     out_agentExperience.xi(stepCntr) = agentExperience.xi(stepCntr);
 
                     out_agentExperience.divState = agentExperience.divState;
