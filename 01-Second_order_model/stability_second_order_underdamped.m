@@ -8,8 +8,7 @@ warning('off','all');
 %% initialise dimensionless groups
 % dynamic model's parameters
 param.Kp = 1;
-param.tau = 10; 
-param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
+param.t_63 = 1;
 
 resolution = 100; % N used in NxN grid over which to evaluate gain margins
 xi_range = linspace(0.1,0.9,resolution);
@@ -22,18 +21,17 @@ for i = 1:1:size(xi_range,2)
     for j = 1:1:size(phi_range,2)
 
         xi_current = XI(i,j);
-        PHI_current = PHI(i,j);
+        dimless_dead_time_current = PHI(i,j);
 
-        param.dead_time_applied = -1*(param.tau/xi_current)*log( 0.37*sqrt(1-xi_current^2) )/( 1 - PHI_current ); %149.89;
-        param.t_63_without_dead_time = param.t63_func(param.tau,xi_current);
-        param.char_time = param.dead_time_applied + param.t_63_without_dead_time;
+        % calculate phi_1
+        param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
 
-        param.g = 1 - ( (param.dead_time_applied+param.tau)/(param.char_time) );
-        param.Dimless_time_constant = 1 - PHI_current - param.g;
+        param.phi_1 = ( param.t_63 - dimless_dead_time_current )/param.g(xi_current);
+
 
         %% determine gain margin
         % create transfer function model 
-        Gp = tf([0 param.Kp],[param.Dimless_time_constant^2,2*xi_current*param.Dimless_time_constant,1],'InputDelay',PHI_current);
+        Gp = tf([0 param.Kp],[param.phi_1^2,2*xi_current*param.phi_1,1],'InputDelay',dimless_dead_time_current);
         
         % determine gain margin corresponding to the current parameter set
         [GM_mat(i,j),~] = margin(Gp);
