@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "NN_dt_0_xi_09.mat";
+warm_start_string = "Progr_NN_dt_09_xi_09.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "state_scaling_dt_0_xi_09.mat";
-action_scaling_string = "action_scaling_dt_0_xi_09.mat";
+state_scaling_string = "Progr_state_scaling_dt_09_xi_09.mat";
+action_scaling_string = "Progr_action_scaling_dt_09_xi_09.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -69,7 +69,7 @@ timeLimit = 1000;
 % dynamic model's parameters
 param.Kp = 1;
 param.xi = 0.9;
-param.Dimless_dead_time = 0;  
+param.Dimless_dead_time = 0.9;  
 
 %% calculate phi_1
 param.t_63 = 1; % characteristic time
@@ -219,7 +219,7 @@ param.xi_Flag = 0;
 param.xi_linear_Flag = 0;
 param.xi_random_Flag = 0;
 
-numberScenarios = 10; % number of scenarios to consider
+numberScenarios = 1; % number of scenarios to consider
 
 for scenarioCntr = 1:1:numberScenarios
 
@@ -227,7 +227,7 @@ for scenarioCntr = 1:1:numberScenarios
     
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                                                                                                                                                                                                                     %rng(1); % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1); %                                                                                                                                                                                                                                      %rng(1); % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -268,25 +268,25 @@ end
 %%
 % delete(myPool)
 
-progr_xi_03_phi_09_batch_3.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+oneThetawarm_xi_09_phi_09_single_prob.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progr_xi_03_phi_09_batch_3.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        oneThetawarm_xi_09_phi_09_single_prob.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progr_xi_03_phi_09_batch_3.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-progr_xi_03_phi_09_batch_3.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+oneThetawarm_xi_09_phi_09_single_prob.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
+oneThetawarm_xi_09_phi_09_single_prob.logging.xi_entered = sprintf('xi = %.1f', param.xi);
 
-progr_xi_03_phi_09_batch_3.logging.warm_start_string = warm_start_string;
-progr_xi_03_phi_09_batch_3.logging.state_scaling_string = state_scaling_string;
-progr_xi_03_phi_09_batch_3.logging.action_scaling_string = action_scaling_string;
+oneThetawarm_xi_09_phi_09_single_prob.logging.warm_start_string = warm_start_string;
+oneThetawarm_xi_09_phi_09_single_prob.logging.state_scaling_string = state_scaling_string;
+oneThetawarm_xi_09_phi_09_single_prob.logging.action_scaling_string = action_scaling_string;
 
 % save data
-filename = '/scratch3/20068530/progr_xi_03_phi_09_batch_3.mat';
-save(filename,'progr_xi_03_phi_09_batch_3',"-v7.3");
+filename = '/scratch3/20068530/oneThetawarm_xi_09_phi_09_single_prob.mat';
+save(filename,'oneThetawarm_xi_09_phi_09_single_prob',"-v7.3");
 
 toc 
 
