@@ -9,7 +9,7 @@ rng(1)
 % dynamic model's parameters
 param.Kp = 1;
 param.xi = 0.5;
-param.Dimless_dead_time = 0; 
+param.Dimless_dead_time = 0.9; 
 
 %% IMC PID tuning parameters
 param.tau_c = 1;    %0.7;%10; % desired closed-loop time constant
