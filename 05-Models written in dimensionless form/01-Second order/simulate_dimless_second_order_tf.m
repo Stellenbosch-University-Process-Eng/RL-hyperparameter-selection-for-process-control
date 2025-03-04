@@ -5,15 +5,16 @@
 clc;clear;%close all;
 
 %% define parameters
+% dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.9;
-param.tau = 10;
-param.dead_time = 0;
+param.xi = 0.5;
+param.Dimless_dead_time = 0; 
 
-param.t63_func = @(tau,xi) -(tau./xi).*log((1-0.63).*sqrt(1-xi.^2));
+param.t_63 = 1; % characteristic time
 
-param.char_time = param.dead_time + param.t63_func(param.tau,param.xi); 
-param.Dimless_dead_time = param.dead_time/param.char_time;
+param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
+
+param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
 
 %% define model input
 step_time = 10;
