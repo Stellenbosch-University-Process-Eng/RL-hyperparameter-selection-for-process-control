@@ -8,8 +8,8 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.5;
-param.Dimless_dead_time = 0; 
+param.xi = 0.3;
+param.Dimless_dead_time = 0.9; 
 
 %% IMC PID tuning parameters
 param.tau_c = 1;    %0.7;%10; % desired closed-loop time constant
@@ -69,7 +69,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-NN.logging.theta_warm_initial = "Large_to_small_Progr_net_dt_01_xi_05.mat";
+NN.logging.theta_warm_initial = "progr_net_dt_08_xi_03.mat";
 oldnet = load(NN.logging.theta_warm_initial);
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
