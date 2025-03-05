@@ -8,7 +8,7 @@ rng(1)
 %% generate training data
 % dynamic model's parameters
 param.Kp = 1;
-param.xi = 0.3;
+param.xi = 0.7;
 param.Dimless_dead_time = 0; 
 
 %% IMC PID tuning parameters
