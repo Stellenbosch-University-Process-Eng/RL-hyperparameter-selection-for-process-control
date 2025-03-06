@@ -2,8 +2,8 @@
 %% Date: 2024-10-16
 
 c = parcluster(); % initialize cluster using the default profile
-c.AdditionalProperties.Host = 'comp030'; 
-ncpu = 16; % number of cpu cores
+c.AdditionalProperties.Host = 'comp043'; 
+ncpu = 15; % number of cpu cores
 
 % submit job to the SU cluster
 PID_adapt_dimless_SOPTD = batch(c,'many_scenarios_dimless_adapt_PID_SO_model','Pool',ncpu,'CaptureDiary',true,'AttachedFiles',...
