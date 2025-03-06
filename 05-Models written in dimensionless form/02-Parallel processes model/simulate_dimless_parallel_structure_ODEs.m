@@ -6,33 +6,24 @@
 clc;clearvars -except ans;%close all;
 
 %% define model gains
-% model parameters and controller tuning
-param.phi_4 = -0.5; % set dimensionless lead time constant
-target_phi = [0,0.4]; % target values for phi_1 (fraction dead time) and phi_2 (fraction tau_1)
+% model parameters
+param.t_63 = 1;    % t63 time used to scale the speed of process response
+param.K_2 = 1;     % gain of parallel process 2
 
-param.K_2 = 1;
+param.phi_0 = 0;   % set fraction dead time
+param.phi_1 = 0.1; % fraction time constant one
 
-x0 = [0.5,0.5,0.5]; % initial guesses for the dead time, tau_1, and tau_2
-[param.dead_time,param.tau_1,param.tau_2,~,param.K_1,phi] = initialise_parallel_processes_model(x0,param.phi_4,target_phi);
+param.phi_3 = -0.7; % set fraction lead time constant
 
-%% calculate derived process parameters (gain of overall transfer function and zero location)
-% param.Kp = (param.K3 + param.K1*param.K8)/(1 - param.K1*param.K6);
-% param.xi = ( (param.tau_A + param.tau_T)/(1 - param.K1*param.K6) )/( 2*sqrt(param.tau_A*param.tau_T/( 1 - param.K1*param.K6 )) );
-% param.tau_z = -1*(param.K3 + param.K1*param.K8)/( param.K3*param.tau_T );
-% 
-% param.scale_Kp = 1/param.Kp;
+param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
-param.Kp = ( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) )/param.tau_1;
-param.tau_z = param.tau_1*( param.K_1*param.tau_2 + param.K_2*param.tau_1 )/( param.K_1*param.tau_2 + param.K_2*param.tau_1 + param.K_1*(param.tau_1 - param.tau_2) );
+param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
 
-param.char_time = param.dead_time + param.tau_1 + param.tau_2 - param.tau_z;
+param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
 
-param.tau_z_dimless = param.tau_z/param.char_time;
-param.zero_location = -1/param.tau_z_dimless;
+param.Kp = param.K_1 + param.K_2; % overall process gain
 
 param.scale_Kp = 1/param.Kp;
-
-param.Dimless_dead_time = param.dead_time/param.char_time;
 
 %% define model input
 step_time = 10;
@@ -51,7 +42,7 @@ dY_scaled_dt = diff(model_output(:,1))./diff(t);
 
 %% plots
 subplot(1,2,1)
-plot(tspan,model_output(:,1),'g:','LineWidth',2); hold on;
+plot(tspan,model_output(:,1),'b-','LineWidth',2); hold on;
 set(gca,'FontSize',20);
 xlabel('Time'); ylabel('y(t)');
 xline(step_time,'k--');
