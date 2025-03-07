@@ -107,3 +107,5 @@ NN.k_output = 1; % number of output nodes
 
 %% parameter logging
 NN.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
+NN.logging.phi_1_entered = sprintf('phi_1 = %.1f', param.phi_1);
+NN.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
