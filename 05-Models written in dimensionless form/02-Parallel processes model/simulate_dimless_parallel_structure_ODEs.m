@@ -6,7 +6,6 @@
 clc;clearvars -except ans;%close all;
 
 %% define model parameters
-% model parameters
 param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.K_2 = 1;     % gain of parallel process 2
 
