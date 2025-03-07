@@ -81,9 +81,16 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 
 %% initialize and train NN
 net = init(net);
+
+NN.logging.theta_warm_initial = "testing_net.mat";
+oldnet = load(NN.logging.theta_warm_initial);
+oldnet = oldnet.net;
+net.b{1} = oldnet.b{1};
+net.IW{1} = oldnet.IW{1};
+net.b{2} = oldnet.b{2};
+net.LW{2} = oldnet.LW{2};
+
 net.trainParam.epochs = 3000;
-% net.trainParam.goal = 0.02; 
-% net.trainParam.max_fail = 1e6;
 [net,tr] = train(net,data.P_mat,data.T_mat);
 
 %% simulate the trained NN
