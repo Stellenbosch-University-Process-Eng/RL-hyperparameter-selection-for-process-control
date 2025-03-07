@@ -227,8 +227,9 @@ for j = 1:1:nmberOfStepSizeLevels % learning rate counter
 end
 
 % add parameter logging to output data
-batch_3_progr_xi_07_phi_01_single_prob.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-batch_3_progr_xi_07_phi_01_single_prob.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+batch_3_progr_xi_07_phi_01_single_prob.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
+batch_3_progr_xi_07_phi_01_single_prob.logging.phi_1_entered = sprintf('phi_1 = %.1f', param.phi_1);
+batch_3_progr_xi_07_phi_01_single_prob.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
 
 batch_3_progr_xi_07_phi_01_single_prob.logging.warm_start_string = warm_start_string;
 batch_3_progr_xi_07_phi_01_single_prob.logging.state_scaling_string = state_scaling_string;
