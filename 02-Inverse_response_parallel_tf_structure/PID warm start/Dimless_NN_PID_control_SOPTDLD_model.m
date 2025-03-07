@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("NN_dt_0_xi_09.mat");
+load("test_NN.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -17,17 +17,23 @@ NN.linearActM = 1;
 % load(filename_warm_net_obj);
 
 %% define model parameters
-param.Kp = 1;
-param.xi = 0.9; 
-param.Dimless_dead_time = 0;  
+param.t_63 = 1;    % t63 time used to scale the speed of process response
+param.K_2 = 1;     % gain of parallel process 2
 
-%% calculate phi_1
-param.t_63 = 1; % characteristic time
+param.phi_0 = 0;   % set fraction dead time
+param.phi_1 = 0.1; % fraction time constant one
 
+param.phi_3 = -0.7; % set fraction lead time constant
 
-param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
+param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
-param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
+param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
+
+param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
+
+param.Kp = param.K_1 + param.K_2; % overall process gain
+
+param.scale_Kp = 1/param.Kp;
 
 %% initialise states
 % RL agent
@@ -37,13 +43,13 @@ D_SS = 0; % steady-state derivative of CV
 
 % model states
 Y_SS = 0; % steady-state model output
-dYdt_SS = 0; % steady-state derivative of Y
+Y_1_SS = 0; % steady-state output of parallel process 1
 
 % steady-state action
 a_SS = 0; % initial value of controller action
 
 S0 = [E_SS,I_SS,D_SS];          % nominal states (RL agent)
-Mx0 = [Y_SS,dYdt_SS,I_SS];    % nominal states for dynamic model
+Mx0 = [Y_SS,Y_1_SS,I_SS];    % nominal states for dynamic model
 u0 = a_SS;               % nominal inputs to the model
 param.SP = Y_SS;           % set point
 
@@ -61,7 +67,7 @@ Ts = 0.05; % sampling period
 Tf = round(numerator_upper_time/Ts);
 
 % create FIFO queue for dead time
-lag = param.Dimless_dead_time + (Ts/2);  
+lag = param.phi_0 + (Ts/2);  
 lag_k = round(lag/Ts);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
@@ -79,8 +85,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("state_scaling_dt_0_xi_09.mat"); % load state scaling data
-load("action_scaling_dt_0_xi_09.mat"); % load control input scaling data
+load("test_state_scaling.mat"); % load state scaling data
+load("test_action_scaling.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP
@@ -111,7 +117,7 @@ for currentTimeStamp = 1:1:Tf
         
     % implement first control move from optimized trajectory
     tspan = linspace(currentTimeStamp*Ts,(currentTimeStamp + 1)*Ts,nmberTspanEntries);
-    [~,Output] = ode45(@(t,y) dimless_ODE_second_order_tf_with_I(t,y,param,true_action,param.SP),tspan,[Mx_k(1,1),Mx_k(1,2),Mx_k(1,3)]');
+    [~,Output] = ode45(@(t,y) Dimless_ODE_set_parallel_structure_with_I(t,y,param,true_action,param.SP),tspan,[Mx_k(1,1),Mx_k(1,2),Mx_k(1,3)]');
 
     Mx_CL_trajectory = [Mx_CL_trajectory;Output(end,:)]; % update history of dynamic model states
 
