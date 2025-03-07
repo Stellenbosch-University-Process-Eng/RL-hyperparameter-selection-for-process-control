@@ -6,23 +6,33 @@ clc;clear;close all;
 rng(1)
 
 %% generate training data
-% dynamic model's parameters
-param.Kp = 1;
-param.xi = 0.7;
-param.Dimless_dead_time = 0; 
+% define model parameters
+param.t_63 = 1;    % t63 time used to scale the speed of process response
+param.K_2 = 1;     % gain of parallel process 2
 
-%% IMC PID tuning parameters
-param.tau_c = 1;    %0.7;%10; % desired closed-loop time constant
-param.t_63 = 1; % characteristic time
+param.phi_0 = 0;   % set fraction dead time
+param.phi_1 = 0.1; % fraction time constant one
 
+param.phi_3 = -0.7; % set fraction lead time constant
 
-param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
+param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
-param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
+param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
 
-param.Kc = (1/param.Kp)*( 2*param.xi*param.phi_1/(param.tau_c + param.Dimless_dead_time) );
-param.TI = 2*param.xi*param.phi_1;
-param.Td = ( param.phi_1^2 )/2*param.xi*param.phi_1;
+param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
+
+param.Kp = param.K_1 + param.K_2; % overall process gain
+
+param.scale_Kp = 1/param.Kp;
+
+%% PID controller tuning parameters
+% IMC PID tuning parameters
+param.tau_c = 1; % desired closed-loop time constant
+param.Kp_scaled = param.Kp*param.scale_Kp; % scaled gain
+
+param.Kc = (1/param.Kp_scaled)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
+param.TI = param.phi_1 + param.phi_2 - param.phi_3;
+param.Td = ( param.phi_1*param.phi_2 - (param.phi_1 + param.phi_2 - param.phi_3)*param.phi_3 )/( param.phi_1 + param.phi_2 - param.phi_3 );
 param.PID_bias = 0;
 
 %% generate training data
@@ -96,5 +106,4 @@ NN.a = 1; % set the shape parameter of the sigmoid function equal to one (corres
 NN.k_output = 1; % number of output nodes
 
 %% parameter logging
-NN.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.Dimless_dead_time);
-NN.logging.xi_entered = sprintf('xi = %.1f', param.xi);
+NN.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
