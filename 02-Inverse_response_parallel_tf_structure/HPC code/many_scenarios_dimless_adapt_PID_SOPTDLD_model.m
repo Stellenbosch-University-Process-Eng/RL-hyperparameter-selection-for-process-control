@@ -1,5 +1,5 @@
 %% Code used to adapt a warm-started policy generated using PID control.
-%% Case Study 2 --> Second-order process dynamics.
+%% Case Study 3 --> Second-order process dynamics with inverse response (SOPTDLD).
 %% Name: Edward Bras
 %% Date: 2024-09-05
 clc;clearvars -except ans;close all;
@@ -65,29 +65,33 @@ param.PS_states = PS_states;
 % scale used
 timeLimit = 1000;
 
-%% parameter values and steady state determination
-% dynamic model's parameters
-param.Kp = 1;
-param.xi = 0.7;
-param.Dimless_dead_time = 0.1;  
+%% define model parameters
+param.t_63 = 1;    % t63 time used to scale the speed of process response
+param.K_2 = 1;     % gain of parallel process 2
 
-%% calculate phi_1
-param.t_63 = 1; % characteristic time
+param.phi_0 = 0;   % set fraction dead time
+param.phi_1 = 0.1; % fraction time constant one
 
+param.phi_3 = -0.7; % set fraction lead time constant
 
-param.g = @(xi) -(1/xi).*log((1-0.63).*sqrt(1-xi.^2));
+param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
-param.phi_1 = ( param.t_63 - param.Dimless_dead_time )/param.g(param.xi);
+param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
+
+param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
+
+param.Kp = param.K_1 + param.K_2; % overall process gain
+
+param.scale_Kp = 1/param.Kp;
 
 %% initialise states
 % RL agent
-param.E_SS = 0; % steady-state feedback error
 param.I_SS = 0; % steady-state integral error
 param.D_SS = 0; % steady-state derivative of CV
 
 % model states
 param.Y_SS = 0; % steady-state model output
-param.dYdt_SS = 0; % steady-state derivative of Y
+param.Y_1_SS = 0; % steady-state output of parallel process 1
 
 % initial controller action
 a_SS = 0; % initial value of controller action
@@ -113,10 +117,11 @@ fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 %% PID controller tuning parameters
 % IMC PID tuning parameters
 param.tau_c = 1; % desired closed-loop time constant
+param.Kp_scaled = param.Kp*param.scale_Kp; % scaled gain
 
-param.Kc = (1/param.Kp)*( 2*param.xi*param.phi_1/(param.tau_c + param.Dimless_dead_time) );
-param.TI = 2*param.xi*param.phi_1;
-param.Td = ( param.phi_1^2 )/2*param.xi*param.phi_1;
+param.Kc = (1/param.Kp_scaled)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
+param.TI = param.phi_1 + param.phi_2 - param.phi_3;
+param.Td = ( param.phi_1*param.phi_2 - (param.phi_1 + param.phi_2 - param.phi_3)*param.phi_3 )/( param.phi_1 + param.phi_2 - param.phi_3 );
 param.PID_bias = 0;
 
 %% bounds for reward scaling
@@ -124,7 +129,7 @@ R_bounds.low = 0;                         % low bound for squared error reward f
 R_bounds.high = 1;                        % high bound for squared error reward function
 
 %% create FIFO queue for dead time
-lag = param.Dimless_dead_time + (param.sampling_period/2); % 1.5; 
+lag = param.phi_0 + (param.sampling_period/2); % 1.5; 
 lag_k = round(lag/param.sampling_period);
 lagVector = zeros(lag_k,1);
 lagVector(:,1) = a_SS;
@@ -162,78 +167,78 @@ param.actor_lambda = 0;  % actor trace-decay parameter
 param.trace_actor_hidden = zeros(size(actor.NN.hidden_layer_parameters,1),size(actor.NN.hidden_layer_parameters,2)); % eligibility trace for hidden layer parameters
 param.trace_actor_output = zeros(size(actor.NN.output_layer_parameters,1),size(actor.NN.output_layer_parameters,2)); % eligibility trace for output layer parameters
 
-%% specify dynamic model parameter schedules
-param.kb = 1;
-param.ke = param.Tf;
+% %% specify dynamic model parameter schedules
+% param.kb = 1;
+% param.ke = param.Tf;
+% 
+% % schedule for gain adjustment
+% param.Kp_low = param.Kp;
+% param.Kp_high = 10*param.Kp;
+% param.m_Kp = ( param.Kp_high - param.Kp_low )/( param.ke - param.kb );
+% param.c_Kp = param.Kp_low - param.m_Kp*param.kb;
+% 
+% param.Kp_sched = @(k) param.m_Kp*k + param.c_Kp; % straight line schedule for process gain
+% 
+% % parameters used for random Kp selection
+% abs_max_Kp_dev = 0.5;
+% KpSample.Kp_low = param.Kp - 1*abs_max_Kp_dev;
+% KpSample.Kp_high = param.Kp + abs_max_Kp_dev;
+% KpSample.nmberTimes = 10;
+% 
+% param.Kp_Flag = 0;
+% param.Kp_linear_Flag = 0;
+% param.Kp_random_Flag = 1;
+% 
+% % schedule for time constant adjustment
+% param.tau_low = 1;
+% param.tau_high = 10;
+% param.m_tau = ( param.tau_high - param.tau_low )/( param.ke - param.kb );
+% param.c_tau = param.tau_low - param.m_tau*param.kb;
+% 
+% param.tau_sched = @(k) param.m_tau*k + param.c_tau;
+% 
+% % parameters used for random tau selection
+% abs_max_tau_dev = 10;
+% tauSample.tau_low = 1;% - 1*abs_max_tau_dev;
+% tauSample.tau_high = 1 + abs_max_tau_dev;
+% tauSample.nmberTimes = 10;
+% 
+% param.tau_Flag = 0;
+% param.tau_linear_Flag = 0;
+% param.tau_random_Flag = 1;
+% 
+% % schedule for damping coefficient adjustment
+% param.xi_low = param.xi;
+% param.xi_high = 10*param.xi;
+% param.m_xi = ( param.xi_high - param.xi_low )/( param.ke - param.kb );
+% param.c_xi = param.xi_low - param.m_xi*param.kb;
+% 
+% param.xi_sched = @(k) param.m_xi*k + param.c_xi;
+% 
+% abs_max_xi_dev = 5;
+% xiSample.xi_low = param.xi;
+% xiSample.xi_high = param.xi + abs_max_xi_dev;
+% xiSample.nmberTimes = 10;
+% 
+% param.xi_Flag = 0;
+% param.xi_linear_Flag = 0;
+% param.xi_random_Flag = 0;
 
-% schedule for gain adjustment
-param.Kp_low = param.Kp;
-param.Kp_high = 10*param.Kp;
-param.m_Kp = ( param.Kp_high - param.Kp_low )/( param.ke - param.kb );
-param.c_Kp = param.Kp_low - param.m_Kp*param.kb;
+numberScenarios = 1; % number of scenarios to consider
 
-param.Kp_sched = @(k) param.m_Kp*k + param.c_Kp; % straight line schedule for process gain
-
-% parameters used for random Kp selection
-abs_max_Kp_dev = 0.5;
-KpSample.Kp_low = param.Kp - 1*abs_max_Kp_dev;
-KpSample.Kp_high = param.Kp + abs_max_Kp_dev;
-KpSample.nmberTimes = 10;
-
-param.Kp_Flag = 0;
-param.Kp_linear_Flag = 0;
-param.Kp_random_Flag = 1;
-
-% schedule for time constant adjustment
-param.tau_low = 1;
-param.tau_high = 10;
-param.m_tau = ( param.tau_high - param.tau_low )/( param.ke - param.kb );
-param.c_tau = param.tau_low - param.m_tau*param.kb;
-
-param.tau_sched = @(k) param.m_tau*k + param.c_tau;
-
-% parameters used for random tau selection
-abs_max_tau_dev = 10;
-tauSample.tau_low = 1;% - 1*abs_max_tau_dev;
-tauSample.tau_high = 1 + abs_max_tau_dev;
-tauSample.nmberTimes = 10;
-
-param.tau_Flag = 0;
-param.tau_linear_Flag = 0;
-param.tau_random_Flag = 1;
-
-% schedule for damping coefficient adjustment
-param.xi_low = param.xi;
-param.xi_high = 10*param.xi;
-param.m_xi = ( param.xi_high - param.xi_low )/( param.ke - param.kb );
-param.c_xi = param.xi_low - param.m_xi*param.kb;
-
-param.xi_sched = @(k) param.m_xi*k + param.c_xi;
-
-abs_max_xi_dev = 5;
-xiSample.xi_low = param.xi;
-xiSample.xi_high = param.xi + abs_max_xi_dev;
-xiSample.nmberTimes = 10;
-
-param.xi_Flag = 0;
-param.xi_linear_Flag = 0;
-param.xi_random_Flag = 0;
-
-numberScenarios = 10; % number of scenarios to consider
-
-seed_offset = 2; % number added to "scenarioCntr"
+seed_offset = 0; % number added to "scenarioCntr"
 
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
     
     %% train the agents
-    parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
+    for hyperparameterCntr = 1:nmberOfStepSizeLevels
         rng(scenarioCntr+seed_offset);  % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                                                                                                                                                            %rng(1); % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
-            hyperparameterValues(hyperparameterCntr),Experience,lagVector,KpSample,tauSample,xiSample);
+            hyperparameterValues(hyperparameterCntr),Experience,lagVector);
         out_Policies(hyperparameterCntr) = example_Policy;
         out_Critics(hyperparameterCntr) = example_Critic; % store value function 
         out_agent_Experience(hyperparameterCntr) = example_agentExperience;
@@ -268,7 +273,7 @@ for scenarioCntr = 1:1:numberScenarios
 end
 
 %%
-% delete(myPool)
+delete(myPool)
 
 batch_3_progr_xi_07_phi_01_single_prob.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
@@ -287,15 +292,15 @@ batch_3_progr_xi_07_phi_01_single_prob.logging.state_scaling_string = state_scal
 batch_3_progr_xi_07_phi_01_single_prob.logging.action_scaling_string = action_scaling_string;
 batch_3_progr_xi_07_phi_01_single_prob.logging.seed_offset = seed_offset;
 
-% save data
-filename = '/scratch3/20068530/batch_3_progr_xi_07_phi_01_single_prob.mat';
-save(filename,'batch_3_progr_xi_07_phi_01_single_prob',"-v7.3");
+% % save data
+% filename = '/scratch3/20068530/batch_3_progr_xi_07_phi_01_single_prob.mat';
+% save(filename,'batch_3_progr_xi_07_phi_01_single_prob',"-v7.3");
 
 toc 
 
 %% functions 
 % training function
-function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,lagVector,KpSample,tauSample,xiSample) 
+function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SIG,critic,p,R_bounds,spSample,Policies,stepSize,Experience,lagVector) 
     actor.NN.alpha = stepSize; % set step size (learning rate) 
     for epCntr = 1:1:1 % continuous training applied - episode counter kept at one
         currentTimeStamp = 1; % initialize time instance counter
@@ -314,17 +319,17 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
         spSample.sampleTimes = round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
         spSample = step_constrained_SP_sampling(spSample); % sample set points with constrained step size
 
-        % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
-        KpSample.sampleTimes = randi([1,p.Tf],1,KpSample.nmberTimes);
-        KpSample.Kp_samples = KpSample.Kp_low + (KpSample.Kp_high - KpSample.Kp_low)*rand(1,KpSample.nmberTimes);
-
-        % determine tau changes and times of these changes (only used if tau_random_Flag = 1)
-        tauSample.sampleTimes = randi([1,p.Tf],1,tauSample.nmberTimes);
-        tauSample.tau_samples = tauSample.tau_low + (tauSample.tau_high - tauSample.tau_low)*rand(1,tauSample.nmberTimes);
-
-        % determine xi changes and times of these changes (only used if xi_random_Flag = 1)
-        xiSample.sampleTimes = randi([1,p.Tf],1,xiSample.nmberTimes);
-        xiSample.xi_samples = xiSample.xi_low + (xiSample.xi_high - xiSample.xi_low)*rand(1,xiSample.nmberTimes);
+%         % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
+%         KpSample.sampleTimes = randi([1,p.Tf],1,KpSample.nmberTimes);
+%         KpSample.Kp_samples = KpSample.Kp_low + (KpSample.Kp_high - KpSample.Kp_low)*rand(1,KpSample.nmberTimes);
+% 
+%         % determine tau changes and times of these changes (only used if tau_random_Flag = 1)
+%         tauSample.sampleTimes = randi([1,p.Tf],1,tauSample.nmberTimes);
+%         tauSample.tau_samples = tauSample.tau_low + (tauSample.tau_high - tauSample.tau_low)*rand(1,tauSample.nmberTimes);
+% 
+%         % determine xi changes and times of these changes (only used if xi_random_Flag = 1)
+%         xiSample.sampleTimes = randi([1,p.Tf],1,xiSample.nmberTimes);
+%         xiSample.xi_samples = xiSample.xi_low + (xiSample.xi_high - xiSample.xi_low)*rand(1,xiSample.nmberTimes);
 
         %% start loop through steps
         for stepCntr = 1:1:p.Tf
@@ -371,14 +376,14 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             %% obtain new outputs from the dynamic model
             if currentTimeStamp > 1
                 p.crntModelCoordinate_Y = p.nxtModelCoordinate_Y;
-                p.crntModelCoordinate_dYdt = p.nxtModelCoordinate_dYdt;
+                p.crntModelCoordinate_Y_1 = p.nxtModelCoordinate_Y_1;
                 p.crntModelCoordinate_IntErr = p.nxtModelCoordinate_IntErr;
 
-                p.crntModelCoordinate_CVDeriv = p.nxtModelCoordinate_CVDeriv;
+                p.crntModelCoordinate_CVDeriv = p.nxtModelCoordinate_scaledCVDeriv;
     
             elseif currentTimeStamp == 1
                 p.crntModelCoordinate_Y = p.Y_SS;
-                p.crntModelCoordinate_dYdt = p.dYdt_SS;
+                p.crntModelCoordinate_Y_1 = p.Y_1_SS;
                 p.crntModelCoordinate_IntErr = p.I_SS;
 
                 p.crntModelCoordinate_CVDeriv = p.D_SS;
@@ -390,61 +395,67 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             lagVector(1,1) = u_C;
             true_action_lagged = lagVector(end,1);
             
-            % adjust process parameters if required
-            
-            % process gain adjustment
-            if p.Kp_Flag == 1 && p.Kp_linear_Flag == 1
-                p.Kp = p.Kp_sched(currentTimeStamp);
-            elseif p.Kp_Flag == 1 && p.Kp_random_Flag == 1
-                % assign sampled Kp changes
-                for i = 1:1:size(KpSample.sampleTimes,2)
-                    if KpSample.sampleTimes(i) == currentTimeStamp
-                        p.Kp = KpSample.Kp_samples(i);
-                    end
-
-                end
-            end
-
-            % time constant adjustment
-            if p.tau_Flag == 1 && p.tau_linear_Flag == 1
-                p.tau = p.tau_sched(currentTimeStamp);
-            elseif p.tau_Flag == 1 && p.tau_random_Flag == 1
-                % assign sampled tau changes
-                for i = 1:1:size(tauSample.sampleTimes,2)
-                    if tauSample.sampleTimes(i) == currentTimeStamp
-                        p.tau = tauSample.tau_samples(i);
-                    end
-
-                end
-            end
-
-            % damping coefficient adjustment
-            if p.xi_Flag == 1 && p.xi_linear_Flag == 1
-                p.xi = p.xi_sched(currentTimeStamp);
-            elseif p.xi_Flag == 1 && p.xi_random_Flag == 1
-                % assign sampled xi changes
-                for i = 1:1:size(xiSample.sampleTimes,2)
-                    if xiSample.sampleTimes(i) == currentTimeStamp
-                        p.xi = xiSample.xi_samples;
-                    end
-                end
-            end
+%             % adjust process parameters if required
+%             
+%             % process gain adjustment
+%             if p.Kp_Flag == 1 && p.Kp_linear_Flag == 1
+%                 p.Kp = p.Kp_sched(currentTimeStamp);
+%             elseif p.Kp_Flag == 1 && p.Kp_random_Flag == 1
+%                 % assign sampled Kp changes
+%                 for i = 1:1:size(KpSample.sampleTimes,2)
+%                     if KpSample.sampleTimes(i) == currentTimeStamp
+%                         p.Kp = KpSample.Kp_samples(i);
+%                     end
+% 
+%                 end
+%             end
+% 
+%             % time constant adjustment
+%             if p.tau_Flag == 1 && p.tau_linear_Flag == 1
+%                 p.tau = p.tau_sched(currentTimeStamp);
+%             elseif p.tau_Flag == 1 && p.tau_random_Flag == 1
+%                 % assign sampled tau changes
+%                 for i = 1:1:size(tauSample.sampleTimes,2)
+%                     if tauSample.sampleTimes(i) == currentTimeStamp
+%                         p.tau = tauSample.tau_samples(i);
+%                     end
+% 
+%                 end
+%             end
+% 
+%             % damping coefficient adjustment
+%             if p.xi_Flag == 1 && p.xi_linear_Flag == 1
+%                 p.xi = p.xi_sched(currentTimeStamp);
+%             elseif p.xi_Flag == 1 && p.xi_random_Flag == 1
+%                 % assign sampled xi changes
+%                 for i = 1:1:size(xiSample.sampleTimes,2)
+%                     if xiSample.sampleTimes(i) == currentTimeStamp
+%                         p.xi = xiSample.xi_samples;
+%                     end
+%                 end
+%             end
 
             % obtain process outputs
             resolution = 1000;
             nxtTimeSpan = linspace(start,stop,resolution);
-            [~,Output] = ode45(@(t,x) dimless_ODE_second_order_tf_with_I(t,x,p,true_action_lagged,p.SP),nxtTimeSpan,[p.crntModelCoordinate_Y,p.crntModelCoordinate_dYdt,p.crntModelCoordinate_IntErr]');
+            [t,Output] = ode45(@(t,x) Dimless_ODE_set_parallel_structure_with_I(t,x,p,true_action_lagged,p.SP),nxtTimeSpan,[p.crntModelCoordinate_Y,p.crntModelCoordinate_Y_1,p.crntModelCoordinate_IntErr]');
 
             p.nxtModelCoordinate_Y = Output(end,1);
-            p.nxtModelCoordinate_dYdt = Output(end,2);
+            p.nxtModelCoordinate_Y_1 = Output(end,2);
             p.nxtModelCoordinate_IntErr = Output(end,3);
 
-            p.nxtModelCoordinate_CVDeriv = p.nxtModelCoordinate_dYdt; % derivative of CV
+            % calculate scaled CV
+            p.nxtModelCoordinate_Y_scaled = p.scale_Kp*p.nxtModelCoordinate_Y;
+
+            % calculate scaled dCV/dt
+            CV_scaled_trajectory = p.scale_Kp*Output(:,1);
+            dCVdt_scaled_trajectory = diff(CV_scaled_trajectory)./diff(t);
+            p.nxtModelCoordinate_scaledCVDeriv = dCVdt_scaled_trajectory(end,1);
 
             %% obtain E(t), integral error, and derivative of CV (RL agent's states)
-            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y;      % feedback error
+            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y_scaled;      % feedback error
             true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr;        % integral error
-            true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_CVDeriv;       % derivative of CV
+            true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_scaledCVDeriv;       % derivative of CV
 
             % scale states
             [nxtStatesScaled,~] = mapminmax('apply',[true_nxtState_1(currentTimeStamp),true_nxtState_2(currentTimeStamp),true_nxtState_3(currentTimeStamp)]',p.PS_states); % scale inputs
@@ -478,10 +489,12 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             agentExperience.SP(stepCntr) = p.SP;
             agentExperience.PID_output(stepCntr) = u_PID;  % save output from PID controller 
 
-            agentExperience.Y(stepCntr) = p.nxtModelCoordinate_Y;
+            agentExperience.Y(stepCntr) = p.nxtModelCoordinate_Y; % CV
+            agentExperience.Y_1(stepCntr) = p.nxtModelCoordinate_Y_1; % Y1
+            agentExperience.Y_scaled(stepCntr) = p.nxtModelCoordinate_Y_scaled; % CV scaled to ensure unit gain
 
             agentExperience.Kp(stepCntr) = p.Kp;
-            agentExperience.xi(stepCntr) = p.xi;
+%             agentExperience.xi(stepCntr) = p.xi;
 
             % indicate whether the algorithm has diverged at a given actor
             % learning rate
@@ -518,9 +531,12 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                     out_agentExperience.PID_output(stepCntr) = agentExperience.PID_output(stepCntr); 
 
                     out_agentExperience.Y(stepCntr) = agentExperience.Y(stepCntr);
+                    out_agentExperience.Y_1(stepCntr) = agentExperience.Y_1(stepCntr);
+                    agentExperience.Y_scaled(stepCntr) = agentExperience.Y_scaled(stepCntr);
+
 
                     out_agentExperience.Kp(stepCntr) = agentExperience.Kp(stepCntr);
-                    out_agentExperience.xi(stepCntr) = agentExperience.xi(stepCntr);
+%                     out_agentExperience.xi(stepCntr) = agentExperience.xi(stepCntr);
 
                     out_agentExperience.divState = agentExperience.divState;
                     
