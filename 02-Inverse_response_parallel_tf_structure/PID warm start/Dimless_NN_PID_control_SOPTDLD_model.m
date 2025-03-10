@@ -117,13 +117,17 @@ for currentTimeStamp = 1:1:Tf
         
     % implement first control move from optimized trajectory
     tspan = linspace(currentTimeStamp*Ts,(currentTimeStamp + 1)*Ts,nmberTspanEntries);
-    [~,Output] = ode45(@(t,y) Dimless_ODE_set_parallel_structure_with_I(t,y,param,true_action,param.SP),tspan,[Mx_k(1,1),Mx_k(1,2),Mx_k(1,3)]');
+    [t,Output] = ode45(@(t,y) Dimless_ODE_set_parallel_structure_with_I(t,y,param,true_action,param.SP),tspan,[Mx_k(1,1),Mx_k(1,2),Mx_k(1,3)]');
 
     Mx_CL_trajectory = [Mx_CL_trajectory;Output(end,:)]; % update history of dynamic model states
 
-    S_1_k_plus_one = param.SP(1) - Output(end,1);
-    S_2_k_plus_one = Output(end,3);
+    S_1_k_plus_one = param.scale_Kp*(param.SP(1) - Output(end,1));
+    S_2_k_plus_one = param.scale_Kp*Output(end,3);
     S_3_k_plus_one = Output(end,2); % derivative of CV
+    % calculate scaled dCV/dt
+    CV_scaled_trajectory = param.scale_Kp*Output(:,1);
+    dCVdt_scaled_trajectory = diff(CV_scaled_trajectory)./diff(t);
+    S_3_k_plus_one = dCVdt_scaled_trajectory(end,1);
 
     S_append = [S_1_k_plus_one,S_2_k_plus_one,S_3_k_plus_one];
     % extend saved trajectories

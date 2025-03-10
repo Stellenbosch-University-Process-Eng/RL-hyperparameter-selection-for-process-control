@@ -334,7 +334,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             p.nxtModelCoordinate_Y = Output(end,1);
             p.nxtModelCoordinate_Y_1 = Output(end,2);
-            p.nxtModelCoordinate_IntErr = Output(end,3);
+            p.nxtModelCoordinate_IntErr = p.scale_Kp*Output(end,3);
 
             % calculate scaled CV
             p.nxtModelCoordinate_Y_scaled = p.scale_Kp*p.nxtModelCoordinate_Y;
