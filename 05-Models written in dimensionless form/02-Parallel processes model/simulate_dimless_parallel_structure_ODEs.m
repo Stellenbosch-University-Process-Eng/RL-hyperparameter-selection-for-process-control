@@ -10,9 +10,9 @@ param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.K_2 = 1;     % gain of parallel process 2
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.1; % fraction time constant one
+param.phi_1 = 0.49; % fraction time constant one
 
-param.phi_3 = -0.7; % set fraction lead time constant
+param.phi_3 = -0.5; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
