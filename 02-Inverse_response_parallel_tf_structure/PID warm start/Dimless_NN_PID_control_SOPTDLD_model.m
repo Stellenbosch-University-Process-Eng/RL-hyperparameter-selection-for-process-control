@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("test_NN.mat");
+load("Progr_NN_dt_0_xi_09.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -21,9 +21,9 @@ param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.K_2 = 1;     % gain of parallel process 2
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.1;%0.49; % fraction time constant one
+param.phi_1 = 0.49;%0.49; % fraction time constant one
 
-param.phi_3 = -0.7;%-0.4; % set fraction lead time constant
+param.phi_3 = 0;%-0.4; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
@@ -85,8 +85,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("test_state_scaling.mat"); % load state scaling data
-load("test_action_scaling.mat"); % load control input scaling data
+load("Progr_state_scaling_dt_0_xi_09.mat"); % load state scaling data
+load("Progr_action_scaling_dt_0_xi_09.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP

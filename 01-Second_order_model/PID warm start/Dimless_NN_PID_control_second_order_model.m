@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("NN_dt_0_xi_09.mat");
+load("Progr_NN_dt_0_xi_09.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -79,8 +79,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("state_scaling_dt_0_xi_09.mat"); % load state scaling data
-load("action_scaling_dt_0_xi_09.mat"); % load control input scaling data
+load("Progr_state_scaling_dt_0_xi_09.mat"); % load state scaling data
+load("Progr_action_scaling_dt_0_xi_09.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP
