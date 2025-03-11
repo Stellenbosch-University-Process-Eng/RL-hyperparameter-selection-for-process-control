@@ -123,7 +123,7 @@ for currentTimeStamp = 1:1:Tf
 
     S_1_k_plus_one = param.scale_Kp*(param.SP(1) - Output(end,1));
     S_2_k_plus_one = param.scale_Kp*Output(end,3);
-    S_3_k_plus_one = Output(end,2); % derivative of CV
+
     % calculate scaled dCV/dt
     CV_scaled_trajectory = param.scale_Kp*Output(:,1);
     dCVdt_scaled_trajectory = diff(CV_scaled_trajectory)./diff(t);
