@@ -70,7 +70,7 @@ param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.K_2 = 1;     % gain of parallel process 2
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.49;%0.1; % fraction time constant one
+param.phi_1 = 0.1; % fraction time constant one
 
 param.phi_3 = 0; % set fraction lead time constant
 
@@ -218,27 +218,27 @@ end
 %%
 % delete(myPool)
 
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.phi_1_entered = sprintf('phi_1 = %.1f', param.phi_1);
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.phi_1_entered = sprintf('phi_1 = %.1f', param.phi_1);
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
 
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.warm_start_string = warm_start_string;
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.state_scaling_string = state_scaling_string;
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.action_scaling_string = action_scaling_string;
-progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.logging.seed_offset = seed_offset;
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.warm_start_string = warm_start_string;
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.state_scaling_string = state_scaling_string;
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.action_scaling_string = action_scaling_string;
+progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.logging.seed_offset = seed_offset;
 
 % save data
-filename = '/scratch3/20068530/progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1.mat';
-save(filename,'progr_phi3_0_single_prob_start_SOPTD_NN_large_phi1',"-v7.3");
+filename = '/scratch3/20068530/progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1.mat';
+save(filename,'progr_phi3_0_single_prob_start_SOPTD_NN_small_phi1',"-v7.3");
 
 toc 
 
@@ -345,7 +345,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             p.nxtModelCoordinate_scaledCVDeriv = dCVdt_scaled_trajectory(end,1);
 
             %% obtain E(t), integral error, and derivative of CV (RL agent's states)
-            true_nxtState_1(currentTimeStamp) = p.SP - p.nxtModelCoordinate_Y_scaled;       % feedback error
+            true_nxtState_1(currentTimeStamp) = p.scale_Kp*p.SP - p.nxtModelCoordinate_Y_scaled;       % feedback error
             true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr;                % integral error
             true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_scaledCVDeriv;         % derivative of CV
 

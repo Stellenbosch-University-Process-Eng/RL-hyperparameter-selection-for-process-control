@@ -147,7 +147,7 @@ yline(0,'b--','LineWidth',2);
 
 lgnd_1 = legend("E^' (kmol/m^3)","Goal");
 
-xlabel("t (-)"); ylabel("E (-)");
+xlabel("t (-)"); ylabel("E_s_c_a_l_e_d (-)");
 
 xlim([0,numerator_upper_time]);
 
