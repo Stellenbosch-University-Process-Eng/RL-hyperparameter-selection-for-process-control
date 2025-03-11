@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "phi3_0_phi1_049_NN.mat";
+warm_start_string = "phi3_0_phi_1_049_NN.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "phi3_0_phi1_049_state_scaling.mat";
-action_scaling_string = "phi3_0_phi1_049_action_scaling.mat";
+state_scaling_string = "phi3_0_phi_1_049_state_scaling.mat";
+action_scaling_string = "phi3_0_phi_1_049_action_scaling.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -233,9 +233,9 @@ progr_phi3_0_single_prob_large_phi1.logging.state_scaling_string = state_scaling
 progr_phi3_0_single_prob_large_phi1.logging.action_scaling_string = action_scaling_string;
 progr_phi3_0_single_prob_large_phi1.logging.seed_offset = seed_offset;
 
-% % save data
-% filename = '/scratch3/20068530/progr_phi3_0_single_prob_large_phi1.mat';
-% save(filename,'progr_phi3_0_single_prob_large_phi1',"-v7.3");
+% save data
+filename = '/scratch3/20068530/progr_phi3_0_single_prob_large_phi1.mat';
+save(filename,'progr_phi3_0_single_prob_large_phi1',"-v7.3");
 
 toc 
 

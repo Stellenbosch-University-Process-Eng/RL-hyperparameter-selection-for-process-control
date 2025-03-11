@@ -9,7 +9,7 @@ rng(1)
 tic 
 
 %% load warm-starting policy
-load("phi3_min05_phi1_049_NN.mat");
+load("phi3_0_phi_1_049_NN.mat");
 NN.k_hidden_warm = NN.k_hidden; % no cold-starting node addition
 NN.activation_type = 1; % set output activation to linear
 NN.linearActM = 1;    
@@ -20,7 +20,7 @@ NN.linearActM = 1;
 param.t_63 = 1;    % t63 time used to scale the speed of process response
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.1; %0.49; % fraction time constant one
+param.phi_1 = 0.49; %0.1; % fraction time constant one
 
 param.phi_3 = 0;%-0.5; % set fraction lead time constant
 
@@ -83,8 +83,8 @@ filename_state_scaling_structure = "C:\Users\Edward\Stellenbosch University\Mach
 filename_control_input_scaling_structure = "C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\00-warm starts at dead times\action_scaling_PID_warm_dt_0_SO.mat";%"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\00-First_order_model\PID warm start\action_scaling_structure.mat"; %"C:\Users\Edward\Stellenbosch University\Machine Learning at Process Engineering - Edward Bras (1)\Code\PhD code\14-Article 3 revised approach\01-Second_order_model\PID warm start\action_scaling_structure.mat"; % control input scaling 
 
 % load preprocessing- and postprocessing data
-load("phi3_min05_phi1_049_state_scaling.mat"); % load state scaling data
-load("phi3_min05_phi1_049_action_scaling.mat"); % load control input scaling data
+load("phi3_0_phi_1_049_state_scaling.mat"); % load state scaling data
+load("phi3_0_phi_1_049_action_scaling.mat"); % load control input scaling data
 
 for currentTimeStamp = 1:1:Tf
     % assign SP

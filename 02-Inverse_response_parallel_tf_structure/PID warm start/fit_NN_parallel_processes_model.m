@@ -10,7 +10,7 @@ rng(1)
 param.t_63 = 1;    % t63 time used to scale the speed of process response
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.1; %0.49; % fraction time constant one
+param.phi_1 = 0.49; % 0.1; % fraction time constant one
 
 param.phi_3 = 0;%-0.5; % set fraction lead time constant
 
