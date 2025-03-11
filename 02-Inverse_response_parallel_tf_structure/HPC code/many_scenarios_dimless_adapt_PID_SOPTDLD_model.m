@@ -218,27 +218,27 @@ end
 %%
 % delete(myPool)
 
-progr_phi3_0_single_prob_start_large_phi1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progr_phi3_0_single_prob_large_phi1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progr_phi3_0_single_prob_start_large_phi1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progr_phi3_0_single_prob_large_phi1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progr_phi3_0_single_prob_start_large_phi1.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
-progr_phi3_0_single_prob_start_large_phi1.logging.phi_1_entered = sprintf('phi_1 = %.2f', param.phi_1);
-progr_phi3_0_single_prob_start_large_phi1.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
+progr_phi3_0_single_prob_large_phi1.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
+progr_phi3_0_single_prob_large_phi1.logging.phi_1_entered = sprintf('phi_1 = %.2f', param.phi_1);
+progr_phi3_0_single_prob_large_phi1.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
 
-progr_phi3_0_single_prob_start_large_phi1.logging.warm_start_string = warm_start_string;
-progr_phi3_0_single_prob_start_large_phi1.logging.state_scaling_string = state_scaling_string;
-progr_phi3_0_single_prob_start_large_phi1.logging.action_scaling_string = action_scaling_string;
-progr_phi3_0_single_prob_start_large_phi1.logging.seed_offset = seed_offset;
+progr_phi3_0_single_prob_large_phi1.logging.warm_start_string = warm_start_string;
+progr_phi3_0_single_prob_large_phi1.logging.state_scaling_string = state_scaling_string;
+progr_phi3_0_single_prob_large_phi1.logging.action_scaling_string = action_scaling_string;
+progr_phi3_0_single_prob_large_phi1.logging.seed_offset = seed_offset;
 
 % save data
-filename = '/scratch3/20068530/progr_phi3_0_single_prob_start_large_phi1.mat';
-save(filename,'progr_phi3_0_single_prob_start_large_phi1',"-v7.3");
+filename = '/scratch3/20068530/progr_phi3_0_single_prob_large_phi1.mat';
+save(filename,'progr_phi3_0_single_prob_large_phi1',"-v7.3");
 
 toc 
 
@@ -310,6 +310,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                 p.crntModelCoordinate_Y = p.nxtModelCoordinate_Y;
                 p.crntModelCoordinate_Y_1 = p.nxtModelCoordinate_Y_1;
                 p.crntModelCoordinate_IntErr = p.nxtModelCoordinate_IntErr;
+                p.crntModelCoordinate_IntErr_scaled = p.nxtModelCoordinate_IntErr_scaled;
 
                 p.crntModelCoordinate_CVDeriv = p.nxtModelCoordinate_scaledCVDeriv;
     
@@ -317,6 +318,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
                 p.crntModelCoordinate_Y = p.Y_SS;
                 p.crntModelCoordinate_Y_1 = p.Y_1_SS;
                 p.crntModelCoordinate_IntErr = p.I_SS;
+                p.crntModelCoordinate_IntErr_scaled = p.scale_Kp*p.I_SS;
 
                 p.crntModelCoordinate_CVDeriv = p.D_SS;
     
@@ -334,7 +336,8 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             p.nxtModelCoordinate_Y = Output(end,1);
             p.nxtModelCoordinate_Y_1 = Output(end,2);
-            p.nxtModelCoordinate_IntErr = p.scale_Kp*Output(end,3);
+            p.nxtModelCoordinate_IntErr = Output(end,3);
+            p.nxtModelCoordinate_IntErr_scaled = p.scale_Kp*Output(end,3);
 
             % calculate scaled CV
             p.nxtModelCoordinate_Y_scaled = p.scale_Kp*p.nxtModelCoordinate_Y;
@@ -346,7 +349,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
 
             %% obtain E(t), integral error, and derivative of CV (RL agent's states)
             true_nxtState_1(currentTimeStamp) = p.scale_Kp*p.SP - p.nxtModelCoordinate_Y_scaled;       % feedback error
-            true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr;                % integral error
+            true_nxtState_2(currentTimeStamp) = p.nxtModelCoordinate_IntErr_scaled; %p.nxtModelCoordinate_IntErr;                % integral error
             true_nxtState_3(currentTimeStamp) = p.nxtModelCoordinate_scaledCVDeriv;         % derivative of CV
 
             % scale states
@@ -356,7 +359,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
             nxtState_3(currentTimeStamp) = nxtStatesScaled(3);
 
             %% calculate reward signal
-            R = -1*true_nxtState_1(currentTimeStamp)^2; 
+            R = -1*(true_nxtState_1(currentTimeStamp)^2)/(p.scale_Kp)^2; 
             R = scaleRewards(R,R_bounds); 
             
             %% update critic and actor parameters
