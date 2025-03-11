@@ -18,22 +18,20 @@ NN.linearActM = 1;
 
 %% define model parameters
 param.t_63 = 1;    % t63 time used to scale the speed of process response
-param.K_2 = 1;     % gain of parallel process 2
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.49;%0.49; % fraction time constant one
+param.phi_1 = 0.1; %0.49; % fraction time constant one
 
-param.phi_3 = -0.5;%-0.4; % set fraction lead time constant
+param.phi_3 = 0;%-0.5; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
 param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
 
-param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
+param.K_1 = (param.phi_3 - param.phi_1)/(param.phi_2 - param.phi_1); % gain of parallel process 1
+param.K_2 = 1 - param.K_1; % gain of parallel process 2
 
 param.Kp = param.K_1 + param.K_2; % overall process gain
-
-param.scale_Kp = 1/param.Kp;
 
 %% initialise states
 % RL agent
@@ -121,11 +119,11 @@ for currentTimeStamp = 1:1:Tf
 
     Mx_CL_trajectory = [Mx_CL_trajectory;Output(end,:)]; % update history of dynamic model states
 
-    S_1_k_plus_one = param.scale_Kp*(param.SP(1) - Output(end,1));
-    S_2_k_plus_one = param.scale_Kp*Output(end,3);
+    S_1_k_plus_one = param.SP(1) - Output(end,1);
+    S_2_k_plus_one = Output(end,3);
 
     % calculate scaled dCV/dt
-    CV_scaled_trajectory = param.scale_Kp*Output(:,1);
+    CV_scaled_trajectory = Output(:,1);
     dCVdt_scaled_trajectory = diff(CV_scaled_trajectory)./diff(t);
     S_3_k_plus_one = dCVdt_scaled_trajectory(end,1);
 

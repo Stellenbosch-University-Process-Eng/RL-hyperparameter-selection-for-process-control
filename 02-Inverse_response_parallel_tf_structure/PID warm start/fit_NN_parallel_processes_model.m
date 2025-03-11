@@ -8,29 +8,26 @@ rng(1)
 %% generate training data
 % define model parameters
 param.t_63 = 1;    % t63 time used to scale the speed of process response
-param.K_2 = 1;     % gain of parallel process 2
 
 param.phi_0 = 0;   % set fraction dead time
-param.phi_1 = 0.49; % fraction time constant one
+param.phi_1 = 0.1; %0.49; % fraction time constant one
 
-param.phi_3 = -0.5;%-0.4; % set fraction lead time constant
+param.phi_3 = 0;%-0.5; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
 param.zero_location = -1/param.phi_3; % location of zero in overall transfer function
 
-param.K_1 = (param.K_2*param.phi_1 - param.phi_3*param.K_2)/(param.phi_3-param.phi_2); % gain of parallel process 1
+param.K_1 = (param.phi_3 - param.phi_1)/(param.phi_2 - param.phi_1); % gain of parallel process 1
+param.K_2 = 1 - param.K_1; % gain of parallel process 2
 
 param.Kp = param.K_1 + param.K_2; % overall process gain
-
-param.scale_Kp = 1/param.Kp;
 
 %% PID controller tuning parameters
 % IMC PID tuning parameters
 param.tau_c = 1; % desired closed-loop time constant
-param.Kp_scaled = param.Kp*param.scale_Kp; % scaled gain
 
-param.Kc = (1/param.Kp_scaled)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
+param.Kc = (1/param.Kp)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
 param.TI = param.phi_1 + param.phi_2 - param.phi_3;
 param.Td = ( param.phi_1*param.phi_2 - (param.phi_1 + param.phi_2 - param.phi_3)*param.phi_3 )/( param.phi_1 + param.phi_2 - param.phi_3 );
 param.PID_bias = 0;
