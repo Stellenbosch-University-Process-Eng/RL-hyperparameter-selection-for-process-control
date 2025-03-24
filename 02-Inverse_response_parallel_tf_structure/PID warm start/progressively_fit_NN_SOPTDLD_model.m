@@ -13,7 +13,7 @@ param.K_2 = 1;     % gain of parallel process 2
 param.phi_0 = 0;   % set fraction dead time
 param.phi_1 = 0.1; % fraction time constant one
 
-param.phi_3 = -0.7; % set fraction lead time constant
+param.phi_3 = -0.3; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
@@ -82,7 +82,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-NN.logging.theta_warm_initial = "testing_net.mat";
+NN.logging.theta_warm_initial = "progr_phi3_min02_net.mat";
 oldnet = load(NN.logging.theta_warm_initial);
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
