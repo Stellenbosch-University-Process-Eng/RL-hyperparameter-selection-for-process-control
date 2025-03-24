@@ -123,9 +123,9 @@ for currentTimeStamp = 1:1:Tf
     S_2_k_plus_one = Output(end,3);
 
     % calculate scaled dCV/dt
-    CV_scaled_trajectory = Output(:,1);
-    dCVdt_scaled_trajectory = diff(CV_scaled_trajectory)./diff(t);
-    S_3_k_plus_one = dCVdt_scaled_trajectory(end,1);
+    CV_trajectory = Output(:,1);
+    dCVdt_trajectory = diff(CV_trajectory)./diff(t);
+    S_3_k_plus_one = dCVdt_trajectory(end,1);
 
     S_append = [S_1_k_plus_one,S_2_k_plus_one,S_3_k_plus_one];
     % extend saved trajectories
