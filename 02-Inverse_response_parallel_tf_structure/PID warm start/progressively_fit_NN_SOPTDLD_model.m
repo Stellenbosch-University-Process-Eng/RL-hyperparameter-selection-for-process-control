@@ -13,7 +13,7 @@ param.K_2 = 1;     % gain of parallel process 2
 param.phi_0 = 0;   % set fraction dead time
 param.phi_1 = 0.1; % fraction time constant one
 
-param.phi_3 = -0.3; % set fraction lead time constant
+param.phi_3 = -0.6; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
@@ -30,8 +30,8 @@ param.scale_Kp = 1/param.Kp;
 param.tau_c = 1; % desired closed-loop time constant
 param.Kp_scaled = param.Kp*param.scale_Kp; % scaled gain
 
-param.Kc = (1/param.Kp_scaled)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
-param.TI = param.phi_1 + param.phi_2 - param.phi_3;
+param.Kc = 0.1;  %(1/param.Kp_scaled)*(param.phi_1 + param.phi_2 - param.phi_3)/(param.tau_c + param.phi_0);
+param.TI = 0.15; %param.phi_1 + param.phi_2 - param.phi_3;
 param.Td = ( param.phi_1*param.phi_2 - (param.phi_1 + param.phi_2 - param.phi_3)*param.phi_3 )/( param.phi_1 + param.phi_2 - param.phi_3 );
 param.PID_bias = 0;
 
@@ -82,7 +82,7 @@ net.plotFcns = {'plotperform','plottrainstate'}; % plot performance on
 %% initialize and train NN
 net = init(net);
 
-NN.logging.theta_warm_initial = "progr_phi3_min02_net.mat";
+NN.logging.theta_warm_initial = "tauc_changed_progr_phi3_min05_net.mat";
 oldnet = load(NN.logging.theta_warm_initial);
 oldnet = oldnet.net;
 net.b{1} = oldnet.b{1};
