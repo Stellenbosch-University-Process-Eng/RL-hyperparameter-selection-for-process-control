@@ -22,7 +22,7 @@ param.avgR = 0;                               % initialize average reward
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "progr_phi3_min02_NN.mat";
+warm_start_string = "phi3_0_NN.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -50,8 +50,8 @@ SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to
 
 %% load structures containing pre- and postprocessing information for states and actions
 % load preprocessing- and postprocessing data
-state_scaling_string = "progr_phi3_min02_state_scaling.mat";
-action_scaling_string = "progr_phi3_min02_action_scaling.mat";
+state_scaling_string = "phi3_0_state_scaling.mat";
+action_scaling_string = "phi3_0_action_scaling.mat";
 
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
@@ -71,7 +71,7 @@ param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.phi_0 = 0;   % set fraction dead time
 param.phi_1 = 0.1; % fraction time constant one
 
-param.phi_3 = -0.2; % set fraction lead time constant
+param.phi_3 = 0; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
@@ -164,7 +164,7 @@ param.actor_lambda = 0;  % actor trace-decay parameter
 param.trace_actor_hidden = zeros(size(actor.NN.hidden_layer_parameters,1),size(actor.NN.hidden_layer_parameters,2)); % eligibility trace for hidden layer parameters
 param.trace_actor_output = zeros(size(actor.NN.output_layer_parameters,1),size(actor.NN.output_layer_parameters,2)); % eligibility trace for output layer parameters
 
-numberScenarios = 1; % number of scenarios to consider
+numberScenarios = 10; % number of scenarios to consider
 
 seed_offset = 0; % number added to "scenarioCntr"
 
@@ -215,27 +215,31 @@ end
 %%
 % delete(myPool)
 
-phi3_min02_single_prob.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+batch_1_phi3_0.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        phi3_min02_single_prob.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        batch_1_phi3_0.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-phi3_min02_single_prob.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
-phi3_min02_single_prob.logging.phi_1_entered = sprintf('phi_1 = %.2f', param.phi_1);
-phi3_min02_single_prob.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
+batch_1_phi3_0.logging.phi_0_entered = sprintf('phi_0 = %.1f', param.phi_0);
+batch_1_phi3_0.logging.phi_1_entered = sprintf('phi_1 = %.2f', param.phi_1);
+batch_1_phi3_0.logging.phi_3_entered = sprintf('phi_3 = %.1f', param.phi_3);
 
-phi3_min02_single_prob.logging.warm_start_string = warm_start_string;
-phi3_min02_single_prob.logging.state_scaling_string = state_scaling_string;
-phi3_min02_single_prob.logging.action_scaling_string = action_scaling_string;
-phi3_min02_single_prob.logging.seed_offset = seed_offset;
+batch_1_phi3_0.logging.warm_start_string = warm_start_string;
+batch_1_phi3_0.logging.state_scaling_string = state_scaling_string;
+batch_1_phi3_0.logging.action_scaling_string = action_scaling_string;
+batch_1_phi3_0.logging.seed_offset = seed_offset;
+
+batch_1_phi3_0.logging.Kc = param.Kc;
+batch_1_phi3_0.logging.TI = param.TI;
+batch_1_phi3_0.logging.Td = param.Td;
 
 % save data
-filename = '/scratch3/20068530/phi3_min02_single_prob.mat';
-save(filename,'phi3_min02_single_prob',"-v7.3");
+filename = '/scratch3/20068530/batch_1_phi3_0.mat';
+save(filename,'batch_1_phi3_0',"-v7.3");
 
 toc 
 
