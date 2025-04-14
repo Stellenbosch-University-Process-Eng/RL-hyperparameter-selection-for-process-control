@@ -17,15 +17,15 @@ tic % start measuring wall time
 % myPool = parpool('local'); 
 
 %% average reward hyperparameters
-param.avgRAlpha = 0.5;                        % learning rate used to update the average reward 
+param.avgRAlpha = 0.05;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% set critic learning rate
-param.critAlpha = 0.5;
+param.critAlpha = 0.05;
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('progress_dt_08_NN_warm.mat');
+B = load('progress_dt_0_NN_warm.mat');
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -51,8 +51,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('progress_state_scaling_dt_08.mat');  % state scaling
-load('progress_action_scaling_dt_08.mat'); % action scaling
+load('progress_state_scaling_dt_0.mat');  % state scaling
+load('progress_action_scaling_dt_0.mat'); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -62,7 +62,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.8;  % setting for phi_0
+param.Dimless_dead_time = 0;  % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -134,12 +134,14 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the instances of controller execution for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10;     % number of step size levels to consider
+nmberOfStepSizeLevels = 1;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
 first_entry = 5e-4;             % gradient of the geometric series used for learning rates 
 arg = 1.4;                      % constant ratio
 
 hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
+
+hyperparameterValues = hyperparameterValues(1,end-1);
 
 %% define eligibility trace vectors
 param.actor_lambda = 0;  % actor trace-decay parameter
@@ -203,7 +205,7 @@ for scenarioCntr = 1:1:numberScenarios
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr+2); % rng(scenarioCntr+1); % rng(scenarioCntr);                                                                                                                                   % default random number stream on all workers 
+        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                                                                    % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -244,21 +246,21 @@ end
 %%
 % delete(myPool)
 
-progress_dt_08_batch_3.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+sensitivity_scenario_1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progress_dt_08_batch_3.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        sensitivity_scenario_1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progress_dt_08_batch_3.logging.phi_0 = param.Dimless_dead_time;
-progress_dt_08_batch_3.logging.avgRAlpha = param.avgRAlpha;
-progress_dt_08_batch_3.logging.critAlpha = critic.NN.alpha;
-progress_dt_08_batch_3.logging.sampling_period = param.sampling_period;
+sensitivity_scenario_1.logging.phi_0 = param.Dimless_dead_time;
+sensitivity_scenario_1.logging.avgRAlpha = param.avgRAlpha;
+sensitivity_scenario_1.logging.critAlpha = critic.NN.alpha;
+sensitivity_scenario_1.logging.sampling_period = param.sampling_period;
 
-filename = '/scratch3/20068530/progress_dt_08_batch_3.mat';
-save(filename,'progress_dt_08_batch_3',"-v7.3");
+filename = '/scratch3/20068530/sensitivity_scenario_1.mat';
+save(filename,'sensitivity_scenario_1',"-v7.3");
 
 toc 
 
