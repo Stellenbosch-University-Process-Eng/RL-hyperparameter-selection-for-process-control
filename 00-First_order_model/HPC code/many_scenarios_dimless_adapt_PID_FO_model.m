@@ -241,12 +241,17 @@ end
 %%
 % delete(myPool)
 
-progress_dt_08_batch_3 = cell(numberScenarios,nmberOfStepSizeLevels);
+progress_dt_08_batch_3.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progress_dt_08_batch_3{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progress_dt_08_batch_3.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
+
+% add parameter logging to output data
+progress_dt_08_batch_3.logging.phi_0 = param.Dimless_dead_time;
+progress_dt_08_batch_3.logging.avgRAlpha = param.avgRAlpha;
+progress_dt_08_batch_3.logging.sampling_period = param.sampling_period;
 
 filename = '/scratch3/20068530/progress_dt_08_batch_3.mat';
 save(filename,'progress_dt_08_batch_3',"-v7.3");
