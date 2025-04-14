@@ -251,6 +251,7 @@ end
 % add parameter logging to output data
 progress_dt_08_batch_3.logging.phi_0 = param.Dimless_dead_time;
 progress_dt_08_batch_3.logging.avgRAlpha = param.avgRAlpha;
+progress_dt_08_batch_3.logging.critAlpha = critic.NN.alpha;
 progress_dt_08_batch_3.logging.sampling_period = param.sampling_period;
 
 filename = '/scratch3/20068530/progress_dt_08_batch_3.mat';
