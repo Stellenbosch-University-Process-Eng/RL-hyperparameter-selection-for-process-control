@@ -20,6 +20,9 @@ tic % start measuring wall time
 param.avgRAlpha = 0.5;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
+%% set critic learning rate
+param.critAlpha = 0.5;
+
 %% initialise actor and critic networks
 % load warm-started control policy
 B = load('progress_dt_08_NN_warm.mat');
@@ -35,7 +38,7 @@ SIG.NN.stdDev_defined = 0.005;          % standard deviation added to outputs of
 % initialize critic parameters 
 low_centre_scaled = -1;
 high_centre_scaled = 1;
-critic = createCriticFromScratch(low_centre_scaled,high_centre_scaled);       
+critic = createCriticFromScratch(low_centre_scaled,high_centre_scaled,param.critAlpha);       
 
 %% Below parameters are only applicable to tanh activation in the soft active region
 % parameters for tanh output layer activation
@@ -721,10 +724,10 @@ function [NN,Adjustments] = RBF_tanh_ActorbackProp(NN,State_1,State_2,p,temporal
 end % end backpropagation function
 
 % function used to initialize critic parameters 
-function critic = createCriticFromScratch(c_L,c_H)
+function critic = createCriticFromScratch(c_L,c_H,critAlpha)
     % Initialize RBFNN critic 
     critic.NN.k_output = 1;                     % number of neurons in the output layer
-    critic.NN.alpha = 0.5;%1e-5;                % step size for network training
+    critic.NN.alpha = critAlpha; %0.5;%1e-5;                % step size for network training
     critic.NN.L = 2;                            % number of layers (excluding the input layer)
     critic.NN.linearActM = 1;
     critic.NN.activation_type = 1;
