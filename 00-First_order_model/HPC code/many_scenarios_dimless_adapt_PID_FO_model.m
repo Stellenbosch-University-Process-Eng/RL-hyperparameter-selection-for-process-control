@@ -17,11 +17,11 @@ tic % start measuring wall time
 % myPool = parpool('local'); 
 
 %% average reward hyperparameters
-param.avgRAlpha = 0.05;                        % learning rate used to update the average reward 
+param.avgRAlpha = 0.95;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% set critic learning rate
-param.critAlpha = 0.05;
+param.critAlpha = 0.95;
 
 %% initialise actor and critic networks
 % load warm-started control policy
@@ -246,22 +246,22 @@ end
 %%
 % delete(myPool)
 
-sensitivity_scenario_1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+sensitivity_scenario_25.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        sensitivity_scenario_1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        sensitivity_scenario_25.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-sensitivity_scenario_1.logging.phi_0 = param.Dimless_dead_time;
-sensitivity_scenario_1.logging.avgRAlpha = param.avgRAlpha;
-sensitivity_scenario_1.logging.critAlpha = critic.NN.alpha;
-sensitivity_scenario_1.logging.sampling_period = param.sampling_period;
-sensitivity_scenario_1.logging.actorAlpha = hyperparameterValues;
+sensitivity_scenario_25.logging.phi_0 = param.Dimless_dead_time;
+sensitivity_scenario_25.logging.avgRAlpha = param.avgRAlpha;
+sensitivity_scenario_25.logging.critAlpha = critic.NN.alpha;
+sensitivity_scenario_25.logging.sampling_period = param.sampling_period;
+sensitivity_scenario_25.logging.actorAlpha = hyperparameterValues;
 
-filename = '/scratch3/20068530/sensitivity_scenario_1.mat';
-save(filename,'sensitivity_scenario_1',"-v7.3");
+filename = '/scratch3/20068530/sensitivity_scenario_25.mat';
+save(filename,'sensitivity_scenario_25',"-v7.3");
 
 toc 
 
