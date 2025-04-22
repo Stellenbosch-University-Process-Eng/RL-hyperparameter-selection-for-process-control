@@ -92,7 +92,7 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05;                               % execution period of the controller
+param.sampling_period = 4*0.05;                               % execution period of the controller
 param.nmberOfSteps = 10000;%5;                              % total number of simulated time steps (measured in increments of one)
 param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -134,14 +134,14 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the instances of controller execution for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 1;     % number of step size levels to consider
+nmberOfStepSizeLevels = 10;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
 first_entry = 5e-4;             % gradient of the geometric series used for learning rates 
 arg = 1.4;                      % constant ratio
 
-% hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
+hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
 
-hyperparameterValues = first_entry*arg.^(8);
+% hyperparameterValues = first_entry*arg.^(8);
 
 %% define eligibility trace vectors
 param.actor_lambda = 0;  % actor trace-decay parameter
@@ -246,24 +246,24 @@ end
 %%
 % delete(myPool)
 
-sensitivity_scenario_22.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+exec_period_0Point2.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        sensitivity_scenario_22.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        exec_period_0Point2.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-sensitivity_scenario_22.logging.phi_0 = param.Dimless_dead_time;
-sensitivity_scenario_22.logging.avgRAlpha = param.avgRAlpha;
-sensitivity_scenario_22.logging.critAlpha = critic.NN.alpha;
-sensitivity_scenario_22.logging.sampling_period = param.sampling_period;
-sensitivity_scenario_22.logging.actorAlpha = hyperparameterValues;
-sensitivity_scenario_22.logging.sampling_period = param.sampling_period;
-sensitivity_scenario_22.logging.nmberOfSteps = param.nmberOfSteps;
+exec_period_0Point2.logging.phi_0 = param.Dimless_dead_time;
+exec_period_0Point2.logging.avgRAlpha = param.avgRAlpha;
+exec_period_0Point2.logging.critAlpha = critic.NN.alpha;
+exec_period_0Point2.logging.sampling_period = param.sampling_period;
+exec_period_0Point2.logging.actorAlpha = hyperparameterValues;
+exec_period_0Point2.logging.sampling_period = param.sampling_period;
+exec_period_0Point2.logging.nmberOfSteps = param.nmberOfSteps;
 
-filename = '/scratch3/20068530/sensitivity_scenario_22.mat';
-save(filename,'sensitivity_scenario_22',"-v7.3");
+filename = '/scratch3/20068530/exec_period_0Point2.mat';
+save(filename,'exec_period_0Point2',"-v7.3");
 
 toc 
 
