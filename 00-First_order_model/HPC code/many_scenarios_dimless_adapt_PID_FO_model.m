@@ -17,11 +17,11 @@ tic % start measuring wall time
 % myPool = parpool('local'); 
 
 %% average reward hyperparameters
-param.avgRAlpha = 0.95;                        % learning rate used to update the average reward 
+param.avgRAlpha = 0.05;                        % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% set critic learning rate
-param.critAlpha = 0.275;
+param.critAlpha = 0.05;
 
 %% initialise actor and critic networks
 % load warm-started control policy
@@ -92,7 +92,7 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 4*0.05;                               % execution period of the controller
+param.sampling_period = 0.05;                               % execution period of the controller
 param.nmberOfSteps = 10000;%5;                              % total number of simulated time steps (measured in increments of one)
 param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -199,13 +199,14 @@ param.dead_time_flag = 0;
 numberScenarios = 10; % number of SP sequences to consider
 
 %%
+simSeedOffset = 1;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
 
     %% train the agents
     parfor hyperparameterCntr = 1:nmberOfStepSizeLevels
-        rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                                                                    % default random number stream on all workers 
+        rng(scenarioCntr + simSeedOffset);  % rng(scenarioCntr); % rng(scenarioCntr+2); % rng(scenarioCntr+1);                                                                                                                                    % default random number stream on all workers 
         [example_agentExperience,example_Policy,p_out,example_Critic,example_SIG] = ...
             trainFunction(actor,SIG,critic,...
             param,R_bounds,spSample,Policies,...
@@ -246,24 +247,25 @@ end
 %%
 % delete(myPool)
 
-exec_period_0Point2.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+sensitivity_scenario_1_batch_2.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        exec_period_0Point2.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        sensitivity_scenario_1_batch_2.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-exec_period_0Point2.logging.phi_0 = param.Dimless_dead_time;
-exec_period_0Point2.logging.avgRAlpha = param.avgRAlpha;
-exec_period_0Point2.logging.critAlpha = critic.NN.alpha;
-exec_period_0Point2.logging.sampling_period = param.sampling_period;
-exec_period_0Point2.logging.actorAlpha = hyperparameterValues;
-exec_period_0Point2.logging.sampling_period = param.sampling_period;
-exec_period_0Point2.logging.nmberOfSteps = param.nmberOfSteps;
+sensitivity_scenario_1_batch_2.logging.phi_0 = param.Dimless_dead_time;
+sensitivity_scenario_1_batch_2.logging.avgRAlpha = param.avgRAlpha;
+sensitivity_scenario_1_batch_2.logging.critAlpha = critic.NN.alpha;
+sensitivity_scenario_1_batch_2.logging.sampling_period = param.sampling_period;
+sensitivity_scenario_1_batch_2.logging.actorAlpha = hyperparameterValues;
+sensitivity_scenario_1_batch_2.logging.sampling_period = param.sampling_period;
+sensitivity_scenario_1_batch_2.logging.nmberOfSteps = param.nmberOfSteps;
+sensitivity_scenario_1_batch_2.logging.simSeedOffset = simSeedOffset;
 
-filename = '/scratch3/20068530/exec_period_0Point2.mat';
-save(filename,'exec_period_0Point2',"-v7.3");
+filename = '/scratch3/20068530/sensitivity_scenario_1_batch_2.mat';
+save(filename,'sensitivity_scenario_1_batch_2',"-v7.3");
 
 toc 
 
