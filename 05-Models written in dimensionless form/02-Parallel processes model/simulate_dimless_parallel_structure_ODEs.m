@@ -11,7 +11,7 @@ param.t_63 = 1;    % t63 time used to scale the speed of process response
 param.phi_0 = 0;   % set fraction dead time
 param.phi_1 = 0.1; %0.49; % fraction time constant one
 
-param.phi_3 = -0.3;%-0.5; % set fraction lead time constant
+param.phi_3 = -0.5;%-0.5; % set fraction lead time constant
 
 param.phi_2 = param.t_63 - param.phi_0 - param.phi_1 + param.phi_3; % calculate fraction time constant two
 
@@ -39,14 +39,22 @@ dY_scaled_dt = diff(model_output(:,1))./diff(t);
 
 %% plots
 subplot(1,2,1)
-plot(tspan,model_output(:,1),'b-','LineWidth',2); hold on;
+plot(tspan,model_output(:,1),'k-','LineWidth',2); hold on;
 set(gca,'FontSize',20);
-xlabel('Time'); ylabel('y(t)');
+xlabel("t' (-)"); ylabel('y(t)');
 xline(step_time,'k--');
+yline(0,'k--');
+ylim([-1.01,1.01]);
+
+set(gca,'FontName','Times New Roman');
 
 subplot(1,2,2)
 plot(tspan,a(tspan),'k-','LineWidth',2);
 set(gca,'FontSize',20);
-xlabel('Time'); ylabel('a(t)');
+xlabel("t' (-)"); ylabel('a(t)');
+yline(0,'k--');
+ylim([-1.01,1.01]);
 
 set(gcf,'Color','w');
+
+set(gca,'FontName','Times New Roman');
