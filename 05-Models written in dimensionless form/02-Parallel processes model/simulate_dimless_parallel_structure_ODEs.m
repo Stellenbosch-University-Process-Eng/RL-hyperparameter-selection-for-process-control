@@ -48,6 +48,8 @@ ylim([-1.01,1.01]);
 
 set(gca,'FontName','Times New Roman');
 
+title(sprintf('\\phi_3 = %.1f',param.phi_3),'FontWeight','normal');
+
 subplot(1,2,2)
 plot(tspan,a(tspan),'k-','LineWidth',2);
 set(gca,'FontSize',20);
