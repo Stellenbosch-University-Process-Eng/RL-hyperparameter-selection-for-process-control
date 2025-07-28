@@ -41,7 +41,7 @@ dY_scaled_dt = diff(model_output(:,1))./diff(t);
 subplot(1,2,1)
 plot(tspan,model_output(:,1),'k-','LineWidth',2); hold on;
 set(gca,'FontSize',20);
-xlabel("t' (-)"); ylabel('y(t)');
+xlabel("t' (-)"); ylabel("y(t')");
 xline(step_time,'k--');
 yline(0,'k--');
 ylim([-1.01,1.01]);
@@ -53,7 +53,7 @@ title(sprintf('\\phi_3 = %.1f',param.phi_3),'FontWeight','normal');
 subplot(1,2,2)
 plot(tspan,a(tspan),'k-','LineWidth',2);
 set(gca,'FontSize',20);
-xlabel("t' (-)"); ylabel('a(t)');
+xlabel("t' (-)"); ylabel("a(t')");
 yline(0,'k--');
 ylim([-1.01,1.01]);
 
