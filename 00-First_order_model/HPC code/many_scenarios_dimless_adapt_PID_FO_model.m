@@ -247,24 +247,24 @@ end
 %%
 % delete(myPool)
 
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.sampling_period = param.sampling_period;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
-progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.sampling_period = param.sampling_period;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
+batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
 
-filename = '/scratch3/20068530/progress_dt_0_alphaw_0Point2_alphaR_0Point5.mat';
-save(filename,'progress_dt_0_alphaw_0Point2_alphaR_0Point5',"-v7.3");
+filename = '/scratch3/20068530/batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5.mat';
+save(filename,'batch_1_progress_dt_0_alphaw_0Point2_alphaR_0Point5',"-v7.3");
 
 toc 
 
