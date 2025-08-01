@@ -17,11 +17,11 @@ tic % start measuring wall time
 % myPool = parpool('local'); 
 
 %% average reward hyperparameters
-param.avgRAlpha = 0.95;                       % learning rate used to update the average reward 
+param.avgRAlpha = 0.5;                       % learning rate used to update the average reward 
 param.avgR = 0;                               % initialize average reward 
 
 %% set critic learning rate
-param.critAlpha = 0.95;
+param.critAlpha = 0.2;
 
 %% initialise actor and critic networks
 % load warm-started control policy
@@ -199,7 +199,7 @@ param.dead_time_flag = 0;
 numberScenarios = 10; % number of SP sequences to consider
 
 %%
-simSeedOffset = 2;
+simSeedOffset = 0;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -247,25 +247,24 @@ end
 %%
 % delete(myPool)
 
-sensitivity_scenario_25_batch_3.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        sensitivity_scenario_25_batch_3.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        progress_dt_0_alphaw_0Point2_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-sensitivity_scenario_25_batch_3.logging.phi_0 = param.Dimless_dead_time;
-sensitivity_scenario_25_batch_3.logging.avgRAlpha = param.avgRAlpha;
-sensitivity_scenario_25_batch_3.logging.critAlpha = critic.NN.alpha;
-sensitivity_scenario_25_batch_3.logging.sampling_period = param.sampling_period;
-sensitivity_scenario_25_batch_3.logging.actorAlpha = hyperparameterValues;
-sensitivity_scenario_25_batch_3.logging.sampling_period = param.sampling_period;
-sensitivity_scenario_25_batch_3.logging.nmberOfSteps = param.nmberOfSteps;
-sensitivity_scenario_25_batch_3.logging.simSeedOffset = simSeedOffset;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.sampling_period = param.sampling_period;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
+progress_dt_0_alphaw_0Point2_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
 
-filename = '/scratch3/20068530/sensitivity_scenario_25_batch_3.mat';
-save(filename,'sensitivity_scenario_25_batch_3',"-v7.3");
+filename = '/scratch3/20068530/progress_dt_0_alphaw_0Point2_alphaR_0Point5.mat';
+save(filename,'progress_dt_0_alphaw_0Point2_alphaR_0Point5',"-v7.3");
 
 toc 
 
