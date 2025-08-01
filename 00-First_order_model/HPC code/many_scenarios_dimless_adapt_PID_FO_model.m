@@ -25,7 +25,8 @@ param.critAlpha = 0.2;
 
 %% initialise actor and critic networks
 % load warm-started control policy
-B = load('progress_dt_01_NN_warm.mat');
+warm_start_string = "progress_dt_01_NN_warm.mat";
+B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
 
@@ -51,8 +52,10 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-load('progress_state_scaling_dt_01.mat');  % state scaling
-load('progress_action_scaling_dt_01.mat'); % action scaling
+state_scaling_string = "progress_state_scaling_dt_01.mat";
+action_scaling_string = "progress_action_scaling_dt_01.mat";
+load(state_scaling_string);  % state scaling
+load(action_scaling_string); % action scaling
 
 param.PS_actions = PS_actions;
 param.PS_states = PS_states; 
@@ -199,7 +202,7 @@ param.dead_time_flag = 0;
 numberScenarios = 10; % number of SP sequences to consider
 
 %%
-simSeedOffset = 0;
+simSeedOffset = 1;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -247,24 +250,28 @@ end
 %%
 % delete(myPool)
 
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.sampling_period = param.sampling_period;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
-batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.sampling_period = param.sampling_period;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
 
-filename = '/scratch3/20068530/batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5.mat';
-save(filename,'batch_1_progress_dt_01_alphaw_0Point2_alphaR_0Point5',"-v7.3");
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.warm_start_string = warm_start_string;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.state_scaling_string = state_scaling_string;
+batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.logging.action_scaling_string = action_scaling_string;
+
+filename = '/scratch3/20068530/batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5.mat';
+save(filename,'batch_2_progress_dt_01_alphaw_0Point2_alphaR_0Point5',"-v7.3");
 
 toc 
 
