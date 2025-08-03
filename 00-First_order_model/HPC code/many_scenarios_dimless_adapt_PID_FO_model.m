@@ -25,7 +25,7 @@ param.critAlpha = 0.2;
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "progress_dt_09_NN_warm.mat";
+warm_start_string = "dt_09_warm_reg_NN.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -52,8 +52,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-state_scaling_string = "progress_state_scaling_dt_09.mat";
-action_scaling_string = "progress_action_scaling_dt_09.mat";
+state_scaling_string = "state_scaling_dt_09_reg_NN.mat";
+action_scaling_string = "action_scaling_dt_09_reg_NN.mat";
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
 
