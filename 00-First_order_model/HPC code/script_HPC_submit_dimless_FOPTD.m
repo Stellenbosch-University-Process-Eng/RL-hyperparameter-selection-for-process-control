@@ -2,7 +2,7 @@
 %% Date: 2024-10-16
 
 c = parcluster(); % initialize cluster using the default profile
-c.AdditionalProperties.Host = 'comp058'; 
+c.AdditionalProperties.Host = 'comp059'; 
 ncpu = 13; % number of cpu cores
 
 % submit job to the SU cluster
