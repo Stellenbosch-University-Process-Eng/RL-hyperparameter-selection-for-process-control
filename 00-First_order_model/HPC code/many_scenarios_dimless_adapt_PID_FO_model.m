@@ -21,11 +21,11 @@ param.avgRAlpha = 0.5;                       % learning rate used to update the 
 param.avgR = 0;                               % initialize average reward 
 
 %% set critic learning rate
-param.critAlpha = 0.8;
+param.critAlpha = 0.5;
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "dt_09_warm_reg_NN.mat";
+warm_start_string = "progress_dt_03_NN_warm.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -52,8 +52,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-state_scaling_string = "state_scaling_dt_09_reg_NN.mat";
-action_scaling_string = "action_scaling_dt_09_reg_NN.mat";
+state_scaling_string = "progress_state_scaling_dt_03.mat";
+action_scaling_string = "progress_action_scaling_dt_03.mat";
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
 
@@ -65,7 +65,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.9;  % setting for phi_0
+param.Dimless_dead_time = 0.3;  % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -95,7 +95,7 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05;                               % execution period of the controller
+param.sampling_period = 0.1;                               % execution period of the controller
 param.nmberOfSteps = 10000;%5;                              % total number of simulated time steps (measured in increments of one)
 param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -250,28 +250,28 @@ end
 %%
 % delete(myPool)
 
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+batch_3_progress_dt_03_exec_per_0Point1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        batch_3_progress_dt_03_exec_per_0Point1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.phi_0 = param.Dimless_dead_time;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.avgRAlpha = param.avgRAlpha;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.critAlpha = critic.NN.alpha;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.sampling_period = param.sampling_period;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.actorAlpha = hyperparameterValues;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.nmberOfSteps = param.nmberOfSteps;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.simSeedOffset = simSeedOffset;
+batch_3_progress_dt_03_exec_per_0Point1.logging.phi_0 = param.Dimless_dead_time;
+batch_3_progress_dt_03_exec_per_0Point1.logging.avgRAlpha = param.avgRAlpha;
+batch_3_progress_dt_03_exec_per_0Point1.logging.critAlpha = critic.NN.alpha;
+batch_3_progress_dt_03_exec_per_0Point1.logging.sampling_period = param.sampling_period;
+batch_3_progress_dt_03_exec_per_0Point1.logging.actorAlpha = hyperparameterValues;
+batch_3_progress_dt_03_exec_per_0Point1.logging.nmberOfSteps = param.nmberOfSteps;
+batch_3_progress_dt_03_exec_per_0Point1.logging.simSeedOffset = simSeedOffset;
 
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.warm_start_string = warm_start_string;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.state_scaling_string = state_scaling_string;
-batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.logging.action_scaling_string = action_scaling_string;
+batch_3_progress_dt_03_exec_per_0Point1.logging.warm_start_string = warm_start_string;
+batch_3_progress_dt_03_exec_per_0Point1.logging.state_scaling_string = state_scaling_string;
+batch_3_progress_dt_03_exec_per_0Point1.logging.action_scaling_string = action_scaling_string;
 
-filename = '/scratch3/20068530/batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5.mat';
-save(filename,'batch_3_progress_dt_09_alphaw_0Point8_alphaR_0Point5',"-v7.3");
+filename = '/scratch3/20068530/batch_3_progress_dt_03_exec_per_0Point1.mat';
+save(filename,'batch_3_progress_dt_03_exec_per_0Point1',"-v7.3");
 
 toc 
 
@@ -293,7 +293,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
     
         %% sample SPs
         % determine SP changes and times of these changes
-        spSample.sampleTimes = round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
+        spSample.sampleTimes = (0.05/p.sampling_period)*round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
         spSample = step_constrained_SP_sampling(spSample); % sample set points with constrained step size
 
         % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
