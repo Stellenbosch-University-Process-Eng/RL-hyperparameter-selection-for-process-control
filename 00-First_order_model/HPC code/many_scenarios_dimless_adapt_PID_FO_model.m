@@ -25,7 +25,7 @@ param.critAlpha = 0.5;
 
 %% initialise actor and critic networks
 % load warm-started control policy
-warm_start_string = "progress_dt_03_NN_warm.mat";
+warm_start_string = "dt_09_warm_reg_NN.mat";
 B = load(warm_start_string);
 actor.NN = B.NN;  
 actor.NN.stdDev_defined = 0.005;        % standard deviation used when sampling exploratory actions  
@@ -52,8 +52,8 @@ critic.NN.k_hidden_warm = critic.NN.k_hidden;   % set warm hidden nodes equal to
 SIG.NN.k_hidden_warm = SIG.NN.k_hidden;         % set warm hidden nodes equal to total number of hidden nodes  
 
 %% load structures containing pre- and postprocessing information for states and actions
-state_scaling_string = "progress_state_scaling_dt_03.mat";
-action_scaling_string = "progress_action_scaling_dt_03.mat";
+state_scaling_string = "state_scaling_dt_09_reg_NN.mat";
+action_scaling_string = "action_scaling_dt_09_reg_NN.mat";
 load(state_scaling_string);  % state scaling
 load(action_scaling_string); % action scaling
 
@@ -65,7 +65,7 @@ param.PS_states = PS_states;
 param.Kp = 1;
 param.tau = 10; 
 
-param.Dimless_dead_time = 0.3;  % setting for phi_0
+param.Dimless_dead_time = 0.9;  % setting for phi_0
 param.dead_time_applied = param.Dimless_dead_time*param.tau/(1-param.Dimless_dead_time); % calculate actual dead time
 param.char_time = param.tau + param.dead_time_applied;   % calculate characteristic time
 param.Dimless_time_constant = param.tau/param.char_time; % calculate dimensionless time constant
@@ -250,28 +250,28 @@ end
 %%
 % delete(myPool)
 
-batch_3_progress_dt_03_exec_per_0Point1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+batch_3_progress_dt_09_exec_per_0Point1.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        batch_3_progress_dt_03_exec_per_0Point1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        batch_3_progress_dt_09_exec_per_0Point1.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-batch_3_progress_dt_03_exec_per_0Point1.logging.phi_0 = param.Dimless_dead_time;
-batch_3_progress_dt_03_exec_per_0Point1.logging.avgRAlpha = param.avgRAlpha;
-batch_3_progress_dt_03_exec_per_0Point1.logging.critAlpha = critic.NN.alpha;
-batch_3_progress_dt_03_exec_per_0Point1.logging.sampling_period = param.sampling_period;
-batch_3_progress_dt_03_exec_per_0Point1.logging.actorAlpha = hyperparameterValues;
-batch_3_progress_dt_03_exec_per_0Point1.logging.nmberOfSteps = param.nmberOfSteps;
-batch_3_progress_dt_03_exec_per_0Point1.logging.simSeedOffset = simSeedOffset;
+batch_3_progress_dt_09_exec_per_0Point1.logging.phi_0 = param.Dimless_dead_time;
+batch_3_progress_dt_09_exec_per_0Point1.logging.avgRAlpha = param.avgRAlpha;
+batch_3_progress_dt_09_exec_per_0Point1.logging.critAlpha = critic.NN.alpha;
+batch_3_progress_dt_09_exec_per_0Point1.logging.sampling_period = param.sampling_period;
+batch_3_progress_dt_09_exec_per_0Point1.logging.actorAlpha = hyperparameterValues;
+batch_3_progress_dt_09_exec_per_0Point1.logging.nmberOfSteps = param.nmberOfSteps;
+batch_3_progress_dt_09_exec_per_0Point1.logging.simSeedOffset = simSeedOffset;
 
-batch_3_progress_dt_03_exec_per_0Point1.logging.warm_start_string = warm_start_string;
-batch_3_progress_dt_03_exec_per_0Point1.logging.state_scaling_string = state_scaling_string;
-batch_3_progress_dt_03_exec_per_0Point1.logging.action_scaling_string = action_scaling_string;
+batch_3_progress_dt_09_exec_per_0Point1.logging.warm_start_string = warm_start_string;
+batch_3_progress_dt_09_exec_per_0Point1.logging.state_scaling_string = state_scaling_string;
+batch_3_progress_dt_09_exec_per_0Point1.logging.action_scaling_string = action_scaling_string;
 
-filename = '/scratch3/20068530/batch_3_progress_dt_03_exec_per_0Point1.mat';
-save(filename,'batch_3_progress_dt_03_exec_per_0Point1',"-v7.3");
+filename = '/scratch3/20068530/batch_3_progress_dt_09_exec_per_0Point1.mat';
+save(filename,'batch_3_progress_dt_09_exec_per_0Point1',"-v7.3");
 
 toc 
 
