@@ -100,6 +100,8 @@ param.nmberOfSteps = 10000;%5;                              % total number of si
 param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
 
+param.Tf_original = param.nmberOfSteps/0.05;
+
 %% PID controller tuning parameters
 % IMC PID tuning parameters
 param.tau_c = 1; % desired closed-loop time constant
@@ -199,10 +201,10 @@ param.lag_increase_times = 1:10000:param.Tf;
 param.dead_time_flag = 0;
 
 %% define the number of control problems that must be considered
-numberScenarios = 10; % number of SP sequences to consider
+numberScenarios = 2; % number of SP sequences to consider
 
 %%
-simSeedOffset = 2;
+simSeedOffset = 0;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -250,28 +252,28 @@ end
 %%
 % delete(myPool)
 
-batch_3_progress_dt_09_exec_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+twoProb_b_1_dt_09_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        batch_3_progress_dt_09_exec_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        twoProb_b_1_dt_09_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-batch_3_progress_dt_09_exec_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
-batch_3_progress_dt_09_exec_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
-batch_3_progress_dt_09_exec_per_0Point01.logging.critAlpha = critic.NN.alpha;
-batch_3_progress_dt_09_exec_per_0Point01.logging.sampling_period = param.sampling_period;
-batch_3_progress_dt_09_exec_per_0Point01.logging.actorAlpha = hyperparameterValues;
-batch_3_progress_dt_09_exec_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
-batch_3_progress_dt_09_exec_per_0Point01.logging.simSeedOffset = simSeedOffset;
+twoProb_b_1_dt_09_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
+twoProb_b_1_dt_09_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
+twoProb_b_1_dt_09_per_0Point01.logging.critAlpha = critic.NN.alpha;
+twoProb_b_1_dt_09_per_0Point01.logging.sampling_period = param.sampling_period;
+twoProb_b_1_dt_09_per_0Point01.logging.actorAlpha = hyperparameterValues;
+twoProb_b_1_dt_09_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
+twoProb_b_1_dt_09_per_0Point01.logging.simSeedOffset = simSeedOffset;
 
-batch_3_progress_dt_09_exec_per_0Point01.logging.warm_start_string = warm_start_string;
-batch_3_progress_dt_09_exec_per_0Point01.logging.state_scaling_string = state_scaling_string;
-batch_3_progress_dt_09_exec_per_0Point01.logging.action_scaling_string = action_scaling_string;
+twoProb_b_1_dt_09_per_0Point01.logging.warm_start_string = warm_start_string;
+twoProb_b_1_dt_09_per_0Point01.logging.state_scaling_string = state_scaling_string;
+twoProb_b_1_dt_09_per_0Point01.logging.action_scaling_string = action_scaling_string;
 
-filename = '/scratch3/20068530/batch_3_progress_dt_09_exec_per_0Point01.mat';
-save(filename,'batch_3_progress_dt_09_exec_per_0Point01',"-v7.3");
+filename = '/scratch3/20068530/twoProb_b_1_dt_09_per_0Point01.mat';
+save(filename,'twoProb_b_1_dt_09_per_0Point01',"-v7.3");
 
 toc 
 
@@ -293,7 +295,7 @@ function [out_agentExperience,outPol,p,outCrit,out_SIG] = trainFunction(actor,SI
     
         %% sample SPs
         % determine SP changes and times of these changes
-        spSample.sampleTimes = (0.05/p.sampling_period)*round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
+        spSample.sampleTimes = (0.05/p.sampling_period)*round(linspace(1,p.Tf_original,spSample.nmberTimes)); %*round(linspace(1,p.Tf,spSample.nmberTimes)); % evenly spaced set points
         spSample = step_constrained_SP_sampling(spSample); % sample set points with constrained step size
 
         % determine Kp changes and times of these changes (only used if Kp_random_Flag = 1)
