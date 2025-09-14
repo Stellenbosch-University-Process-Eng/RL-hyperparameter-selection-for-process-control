@@ -139,12 +139,14 @@ Experience.nmberIntervals = param.Tf/Experience.savingInterval; % the number of 
 Experience.savingSteps = Experience.savingInterval.*(1:1:Experience.nmberIntervals); % vector containing the instances of controller execution for which experience must be saved
 
 %% initialize counters and levels for the actor learning rate
-nmberOfStepSizeLevels = 10;     % number of step size levels to consider
+nmberOfStepSizeLevels = 4;%10;     % number of step size levels to consider
 low_stepSizeBound = 0;          % lower bound for step sizes
 first_entry = 5e-4;             % gradient of the geometric series used for learning rates 
 arg = 1.4;                      % constant ratio
 
-hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
+% hyperparameterValues = [low_stepSizeBound,first_entry*arg.^(0:nmberOfStepSizeLevels-1)]; % step sizes at which to conduct training
+
+hyperparameterValues = [first_entry/16,first_entry/8,first_entry/4,first_entry/2];
 
 % hyperparameterValues = first_entry*arg.^(8);
 
@@ -204,7 +206,7 @@ param.dead_time_flag = 0;
 numberScenarios = 2; % number of SP sequences to consider
 
 %%
-simSeedOffset = 14;
+simSeedOffset = 0;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -252,28 +254,28 @@ end
 %%
 % delete(myPool)
 
-twoProb_b_15_dt_09_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+small_lr_twoProb_b_1_dt_09_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        twoProb_b_15_dt_09_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        small_lr_twoProb_b_1_dt_09_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-twoProb_b_15_dt_09_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
-twoProb_b_15_dt_09_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
-twoProb_b_15_dt_09_per_0Point01.logging.critAlpha = critic.NN.alpha;
-twoProb_b_15_dt_09_per_0Point01.logging.sampling_period = param.sampling_period;
-twoProb_b_15_dt_09_per_0Point01.logging.actorAlpha = hyperparameterValues;
-twoProb_b_15_dt_09_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
-twoProb_b_15_dt_09_per_0Point01.logging.simSeedOffset = simSeedOffset;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.critAlpha = critic.NN.alpha;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.sampling_period = param.sampling_period;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.actorAlpha = hyperparameterValues;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.simSeedOffset = simSeedOffset;
 
-twoProb_b_15_dt_09_per_0Point01.logging.warm_start_string = warm_start_string;
-twoProb_b_15_dt_09_per_0Point01.logging.state_scaling_string = state_scaling_string;
-twoProb_b_15_dt_09_per_0Point01.logging.action_scaling_string = action_scaling_string;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.warm_start_string = warm_start_string;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.state_scaling_string = state_scaling_string;
+small_lr_twoProb_b_1_dt_09_per_0Point01.logging.action_scaling_string = action_scaling_string;
 
-filename = '/scratch3/20068530/twoProb_b_15_dt_09_per_0Point01.mat';
-save(filename,'twoProb_b_15_dt_09_per_0Point01',"-v7.3");
+filename = '/scratch3/20068530/small_lr_twoProb_b_1_dt_09_per_0Point01.mat';
+save(filename,'small_lr_twoProb_b_1_dt_09_per_0Point01',"-v7.3");
 
 toc 
 
