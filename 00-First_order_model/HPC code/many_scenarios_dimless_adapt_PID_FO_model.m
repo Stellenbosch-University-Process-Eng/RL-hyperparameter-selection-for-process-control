@@ -206,7 +206,7 @@ param.dead_time_flag = 0;
 numberScenarios = 2; % number of SP sequences to consider
 
 %%
-simSeedOffset = 0;
+simSeedOffset = 14;
 for scenarioCntr = 1:1:numberScenarios
 
     fprintf('\n Scenario # %d.\n',scenarioCntr);
@@ -254,28 +254,28 @@ end
 %%
 % delete(myPool)
 
-small_lr_twoProb_b_1_dt_09_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
+small_lr_twoProb_b_15_dt_09_per_0Point01.all_R_data_test = cell(numberScenarios,nmberOfStepSizeLevels);
 for j = 1:1:nmberOfStepSizeLevels % learning rate counter
     for i = 1:1:numberScenarios % scenario counter
-        small_lr_twoProb_b_1_dt_09_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
+        small_lr_twoProb_b_15_dt_09_per_0Point01.all_R_data_test{i,j}(:) = all_scenarios_out_Experience{i, 1}(j).R;
     end
 end
 
 % add parameter logging to output data
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.critAlpha = critic.NN.alpha;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.sampling_period = param.sampling_period;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.actorAlpha = hyperparameterValues;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.simSeedOffset = simSeedOffset;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.phi_0 = param.Dimless_dead_time;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.avgRAlpha = param.avgRAlpha;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.critAlpha = critic.NN.alpha;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.sampling_period = param.sampling_period;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.actorAlpha = hyperparameterValues;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.nmberOfSteps = param.nmberOfSteps;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.simSeedOffset = simSeedOffset;
 
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.warm_start_string = warm_start_string;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.state_scaling_string = state_scaling_string;
-small_lr_twoProb_b_1_dt_09_per_0Point01.logging.action_scaling_string = action_scaling_string;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.warm_start_string = warm_start_string;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.state_scaling_string = state_scaling_string;
+small_lr_twoProb_b_15_dt_09_per_0Point01.logging.action_scaling_string = action_scaling_string;
 
-filename = '/scratch3/20068530/small_lr_twoProb_b_1_dt_09_per_0Point01.mat';
-save(filename,'small_lr_twoProb_b_1_dt_09_per_0Point01',"-v7.3");
+filename = '/scratch3/20068530/small_lr_twoProb_b_15_dt_09_per_0Point01.mat';
+save(filename,'small_lr_twoProb_b_15_dt_09_per_0Point01',"-v7.3");
 
 toc 
 
