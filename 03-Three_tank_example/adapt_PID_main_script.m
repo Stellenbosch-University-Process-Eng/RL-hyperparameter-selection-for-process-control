@@ -91,8 +91,8 @@ param.numLoops = 1000;
 param.Tolerance = 0.01;         
 
 %% RL agent training settings
-param.sampling_period = 0.05*FOPTD_model.char_time;  % execution period of the controller
-param.Tf_desired = 40000; % desired number of training interactions
+param.sampling_period = 0.015543*FOPTD_model.char_time;  % execution period of the controller
+param.Tf_desired = 80000; % desired number of training interactions
 param.nmberOfSteps = param.Tf_desired*param.sampling_period; % calculate simulated time required for number of interactions
 param.Tf = round(param.nmberOfSteps/param.sampling_period); % number of controller executions (Tf) is the number of (increment one) time steps divided by the sampling period
 fprintf('\n# Training steps per agent (round(#steps/Ts)) = %d\n',param.Tf);
@@ -129,7 +129,7 @@ lagVector(:,1) = a_SS;
 abs_max_SP = 1;
 spSample.setPoint_low = 1.5; %0;
 spSample.setPoint_high = 4.5; %abs_max_SP;
-spSample.nmberTimes = 80;
+spSample.nmberTimes = 160;
 spSample.stepLim = 1; % step size constraint incorporated on 2024-12-04
 
 % parameters used for DV selection
